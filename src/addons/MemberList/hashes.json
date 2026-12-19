@@ -16,8 +16,8 @@
     "src/addons/MemberList/_data/options.xml": "f67e2bc1e31b03c091aad020e0f28b79",
     "src/addons/MemberList/_data/permission_interface_groups.xml": "30be37f054b1f779ff75c32569bef38e",
     "src/addons/MemberList/_data/permissions.xml": "1a5ac6525b7bd761829d65c2e3330913",
-    "src/addons/MemberList/_data/phrases.xml": "b88edfb3151556d4b0ffaa9cdd2bbf42",
+    "src/addons/MemberList/_data/phrases.xml": "8cb791709230faaf760aeb215fcde6ed",
     "src/addons/MemberList/_data/routes.xml": "e4f17616cd1219abd6b4a0736924b728",
-    "src/addons/MemberList/_data/templates.xml": "e119e0b85bc0cc923bcebc35fe299434",
-    "src/addons/MemberList/addon.json": "90763fb019805f029d8f7800278c7832"
+    "src/addons/MemberList/_data/templates.xml": "94a4ca88179ddd3f6f87ffa405718eba",
+    "src/addons/MemberList/addon.json": "e15815ae0de248bfe93a0cc3fa9dcbc3"
 }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates>
-  <template type="admin" title="ml_admin_member_list" version_id="1000870" version_string="1.0.8"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
+  <template type="admin" title="ml_admin_member_list" version_id="1000970" version_string="1.0.9"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
 
 <xf:pageaction>
 	<xf:button href="{{ $xf.options.boardUrl }}/index.php?memberlist/" target="_blank">{{ phrase('ml_open_on_forum') }}</xf:button>
@@ -13,9 +13,16 @@
 	.mlAdmin-letter.is-active { font-weight: bold; background: @xf-contentHighlightBg; }
 	.mlAdmin-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 	.mlAdmin-filters .input { width: auto; max-width: 240px; }
-	.mlAdmin-table th a { color: inherit; white-space: nowrap; }
+	.mlAdmin-table th a { color: inherit; }
 	.mlAdmin-table th.is-sorted a { font-weight: bold; }
-	.mlAdmin-table .mlAdmin-num { text-align: right; }
+	.mlAdmin-table .mlAdmin-col--joined,
+	.mlAdmin-table .mlAdmin-col--activity,
+	.mlAdmin-table .mlAdmin-col--ip,
+	.mlAdmin-table .mlAdmin-num { text-align: center; white-space: nowrap; }
+	.mlAdmin-table th.mlAdmin-col--joined,
+	.mlAdmin-table th.mlAdmin-col--activity,
+	.mlAdmin-table th.mlAdmin-col--ip,
+	.mlAdmin-table th.mlAdmin-num { width: 7em; white-space: normal; line-height: 1.3; }
 	.mlAdmin-table .mlAdmin-nowrap { white-space: nowrap; }
 	.mlAdmin-idle { opacity: .3; }
 	.mlAdmin-muted { color: @xf-textColorMuted; }
@@ -63,7 +70,7 @@
 					<table class="dataList-table mlAdmin-table">
 						<tr class="dataList-row dataList-row--header dataList-row--noHover">
 							<xf:foreach loop="$columns" value="$col">
-								<th class="dataList-cell {{ $col.numeric ? 'mlAdmin-num' : '' }} {{ $col.active ? 'is-sorted' : '' }}">
+								<th class="dataList-cell mlAdmin-col--{$col.key} {{ $col.numeric ? 'mlAdmin-num' : '' }} {{ $col.active ? 'is-sorted' : '' }}">
 									<a href="{$col.url}">{$col.label}<xf:if is="$col.active"><xf:if is="$col.dir == 'asc'"> <xf:fa icon="fa-sort-up" /><xf:else /> <xf:fa icon="fa-sort-down" /></xf:if><xf:else /> <xf:fa icon="fa-sort" class="mlAdmin-idle" /></xf:if></a>
 								</th>
 							</xf:foreach>
@@ -71,7 +78,7 @@
 						<xf:foreach loop="$rows" value="$row">
 							<tr class="dataList-row">
 								<xf:foreach loop="$columns" value="$col">
-									<td class="dataList-cell {{ $col.numeric ? 'mlAdmin-num' : '' }}">
+									<td class="dataList-cell mlAdmin-col--{$col.key} {{ $col.numeric ? 'mlAdmin-num' : '' }}">
 										<xf:if is="$col.key == 'username'">
 											<a href="{{ link('users/edit', $row.user) }}"><xf:avatar user="{$row.user}" size="xxs" href="" /> {$row.user.username}</a>
 										<xf:elseif is="$col.key == 'email'" />
@@ -121,7 +128,7 @@
 		wrapperclass="block-outer block-outer--after" />
 </div>
 ]]></template>
-  <template type="admin" title="ml_admin_settings" version_id="1000870" version_string="1.0.8"><![CDATA[<xf:title>{{ phrase('ml_list_settings') }}</xf:title>
+  <template type="admin" title="ml_admin_settings" version_id="1000970" version_string="1.0.9"><![CDATA[<xf:title>{{ phrase('ml_list_settings') }}</xf:title>
 
 <xf:breadcrumb href="{{ link('member-list') }}">{{ phrase('ml_member_list') }}</xf:breadcrumb>
 
@@ -258,7 +265,7 @@
 	})();
 </xf:js>
 ]]></template>
-  <template type="public" title="ml_member_list" version_id="1000870" version_string="1.0.8"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
+  <template type="public" title="ml_member_list" version_id="1000970" version_string="1.0.9"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
 
 <xf:css src="ml_member_list.less" />
 
@@ -377,7 +384,7 @@
 	})();
 </xf:js>
 ]]></template>
-  <template type="public" title="ml_member_list.less" version_id="1000870" version_string="1.0.8"><![CDATA[.mlList-letters
+  <template type="public" title="ml_member_list.less" version_id="1000970" version_string="1.0.9"><![CDATA[.mlList-letters
 {
 	display: flex;
 	flex-wrap: wrap;
@@ -493,11 +500,15 @@
 		padding-right: @xf-paddingLarge;
 	}
 
-	// Number columns: centred and only as wide as they need to be.
+	// Compact columns (dates, numbers, IP): centred and only as wide as they need to be.
+	// Their headers may wrap ("Последняя / активность") so no column is wider than its values.
+	.mlList-cell--joined,
+	.mlList-cell--activity,
+	.mlList-cell--ip,
 	.mlList-cell--num
 	{
 		text-align: center;
-		width: 1%;
+		white-space: nowrap;
 
 		a
 		{
@@ -505,48 +516,24 @@
 		}
 	}
 
-	.mlList-cell--joined,
-	.mlList-cell--activity,
-	.mlList-cell--ip,
-	.mlList-cell--num
+	th.mlList-cell--joined,
+	th.mlList-cell--activity,
+	th.mlList-cell--ip,
+	th.mlList-cell--num
 	{
-		white-space: nowrap;
+		// A fixed width (never a percentage, which would stretch the table) lets the header wrap.
+		width: 7em;
+		white-space: normal;
+		line-height: 1.3;
 	}
-}
 
-.mlList-sortIcon
-{
-	margin-left: 4px;
-
-	&.mlList-sortIcon--idle
+	// Text columns wrap instead of stretching the table.
+	.mlList-cell--location,
+	.mlList-cell--group
 	{
-		opacity: .3;
+		max-width: 260px;
+		white-space: normal;
 	}
-}
-
-.mlList-member
-{
-	display: flex;
-	align-items: center;
-	gap: @xf-paddingMedium;
-	min-width: 160px;
-}
-
-.mlList-userTitle
-{
-	font-size: @xf-fontSizeSmaller;
-	color: @xf-textColorMuted;
-}
-
-.mlList-muted
-{
-	color: @xf-textColorMuted;
-}
-
-.mlList-ip
-{
-	font-family: @xf-fontFamilyCode;
-	font-size: @xf-fontSizeSmall;
 }
 ]]></template>
 </templates>
