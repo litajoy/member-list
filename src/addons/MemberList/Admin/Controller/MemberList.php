@@ -22,6 +22,16 @@ class MemberList extends AbstractController
 		$columns = $repo->getVisibleColumns('admin', true);
 		$input = $repo->normalizeInput($this->getListInput(), $columns);
 
+		// Pick up IP addresses logged since the last check (quick: only new log rows are read).
+		try
+		{
+			$repo->syncLastIps(5);
+		}
+		catch (\Exception $e)
+		{
+			\XF::logException($e, false, 'Member List IP sync: ');
+		}
+
 		list($rows, $total) = $repo->getMembers($input, $columns, 'admin', true);
 
 		return $this->view('MemberList:MemberList\Index', 'ml_admin_member_list', [
@@ -51,15 +61,61 @@ class MemberList extends AbstractController
 	}
 
 	/**
-	 * "Update IPs and countries now".
+	 * "Update IPs and countries now": does a first round right away and reports what happened,
+	 * then leaves the rest to the background job.
 	 */
 	public function actionLookup()
 	{
 		$this->assertPostOnly();
 
+		$repo = $this->getMemberListRepo();
+		$start = microtime(true);
+
+		$ips = $repo->syncLastIps(15);
+		$done = 0;
+		$found = 0;
+		$error = '';
+
+		if (!$this->options()->mlCountryLookup)
+		{
+			$error = \XF::phrase('ml_lookup_disabled');
+		}
+		else
+		{
+			while (microtime(true) - $start < 20)
+			{
+				$batch = $repo->getIpsToLookUp(100);
+				if (!$batch)
+				{
+					break;
+				}
+				$result = $repo->lookUpCountries($batch);
+				$done += $result['done'];
+				$found += $result['found'];
+				if ($result['error'])
+				{
+					$error = $result['error'];
+				}
+				if ($result['wait'] !== null)
+				{
+					break;
+				}
+			}
+		}
+
 		$this->app->jobManager()->enqueueUnique('mlCountryLookup', 'MemberList:CountryLookup', [], false);
 
-		return $this->redirect($this->buildLink('member-list'), \XF::phrase('ml_lookup_started'));
+		$message = \XF::phrase('ml_lookup_result', [
+			'ips' => \XF::language()->numberFormat($ips),
+			'done' => \XF::language()->numberFormat($done),
+			'found' => \XF::language()->numberFormat($found),
+		]);
+		if ($error !== '' && !$found)
+		{
+			return $this->error($message . ' ' . \XF::phrase('ml_lookup_error', ['error' => $error]));
+		}
+
+		return $this->redirect($this->buildLink('member-list'), $message);
 	}
 
 	protected function getListInput()

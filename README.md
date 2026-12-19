@@ -4,13 +4,13 @@ A vBulletin-style member list: every member in one table, sortable by clicking a
 
 ## Features (v1.0.0)
 
-- **Public page** at `/memberlist/` (Members > Member list), visible to registered members. Guests are asked to log in.
+- **Public page** at `/memberlist/` (its own "Member list" tab in the navigation), visible to registered members. Guests are asked to log in.
 - **Columns**: member (avatar, name, user title), group, joined, last activity, messages (links to the member's posts), reaction score, trophy points, location. Each column except Member can be switched off in Options > Member list.
 - **Staff-only columns**: last IP address and country, shown to anyone who can view IP addresses (XenForo's own *View IP addresses* permission), with a country filter.
 - **Letter bar** (All, #, A–Z, А–Я), name search, group filter, rows per page (25/50/100/200), paging. Links keep the current sort and filters, so a view can be bookmarked or shared.
 - **Privacy**: members who hide their online status show a dash for last activity (and sort as "never") except to staff who can bypass privacy. Only valid, unbanned accounts are listed publicly.
 - **Admin page** (Admin CP > Users > User customization > Member list): the same table with email, account state (including banned), a state filter, links to edit each member and to other accounts on the same IP, plus an "Update IPs and countries now" button.
-- **Country**: each member's most recent IP comes from XenForo's IP log. Countries come from Cloudflare's `CF-IPCountry` header when the forum is behind Cloudflare, otherwise from the free ip-api.com batch lookup, run hourly in the background (can be switched off in options).
+- **Country**: each member's most recent IP comes from XenForo's IP log. Countries come from Cloudflare's `CF-IPCountry` header when the forum is behind Cloudflare, otherwise from the free ip-api.com batch lookup (with api.country.is over HTTPS as a fallback), run hourly in the background (can be switched off in options). New IPs are picked up whenever staff open the list.
 - **Russian**: Russian phrases ship inside the add-on and are written into every Russian language on install and upgrade. No language file to import.
 
 ## Permissions

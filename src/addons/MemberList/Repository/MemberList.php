@@ -431,37 +431,80 @@ class MemberList extends Repository
 
 	/**
 	 * Copies each member's most recent IP address from XenForo's IP log. Only rows logged since the
-	 * last run are read. A new IP clears a looked-up country so it is looked up again.
+	 * last run are read, in chunks. A new IP clears a looked-up country so it is looked up again.
+	 *
+	 * @return int members whose IP was updated
 	 */
-	public function syncLastIps()
+	public function syncLastIps($maxRunTime = 20)
 	{
 		$db = $this->db();
-		$registry = $this->app()->registry();
+		$registry = \XF::app()->registry();
 		$lastId = intval($registry->get('mlLastIpId'));
 		$maxId = intval($db->fetchOne('SELECT MAX(ip_id) FROM xf_ip'));
-		if ($maxId <= $lastId)
+		$start = microtime(true);
+		$updated = 0;
+
+		while ($lastId < $maxId)
 		{
-			return;
+			$toId = min($maxId, $lastId + 50000);
+
+			// Latest IP per member in this chunk of the log.
+			$latest = $db->fetchAllKeyed('
+				SELECT ip.user_id, ip.ip, ip.log_date
+				FROM xf_ip AS ip
+				INNER JOIN (
+					SELECT user_id, MAX(ip_id) AS max_id
+					FROM xf_ip
+					WHERE ip_id > ? AND ip_id <= ? AND user_id > 0
+					GROUP BY user_id
+				) AS latest ON (latest.max_id = ip.ip_id)
+			', 'user_id', [$lastId, $toId]);
+
+			if ($latest)
+			{
+				$existing = $db->fetchAllKeyed('
+					SELECT user_id, ip, country_source FROM xf_ml_user_geo
+					WHERE user_id IN (' . $db->quote(array_keys($latest)) . ')
+				', 'user_id');
+
+				$db->beginTransaction();
+				foreach ($latest AS $userId => $row)
+				{
+					$old = $existing[$userId] ?? null;
+					if (!$old)
+					{
+						$db->query('INSERT IGNORE INTO xf_ml_user_geo (user_id, ip, ip_date) VALUES (?, ?, ?)',
+							[$userId, $row['ip'], $row['log_date']]);
+					}
+					else if ($old['ip'] !== $row['ip'])
+					{
+						$update = ['ip' => $row['ip'], 'ip_date' => $row['log_date'], 'lookup_date' => 0];
+						if ($old['country_source'] !== 'cf')
+						{
+							$update['country_code'] = '';
+							$update['country_source'] = '';
+						}
+						$db->update('xf_ml_user_geo', $update, 'user_id = ?', $userId);
+					}
+					else
+					{
+						$db->update('xf_ml_user_geo', ['ip_date' => $row['log_date']], 'user_id = ?', $userId);
+					}
+					$updated++;
+				}
+				$db->commit();
+			}
+
+			$lastId = $toId;
+			$registry->set('mlLastIpId', $lastId);
+
+			if (microtime(true) - $start > $maxRunTime)
+			{
+				break;
+			}
 		}
 
-		$db->query("
-			INSERT INTO xf_ml_user_geo (user_id, ip, ip_date)
-			SELECT ip.user_id, ip.ip, ip.log_date
-			FROM xf_ip AS ip
-			INNER JOIN (
-				SELECT user_id, MAX(ip_id) AS ip_id
-				FROM xf_ip
-				WHERE ip_id > ? AND ip_id <= ? AND user_id > 0
-				GROUP BY user_id
-			) AS latest ON (latest.ip_id = ip.ip_id)
-			ON DUPLICATE KEY UPDATE
-				country_code = IF(xf_ml_user_geo.ip = VALUES(ip) OR xf_ml_user_geo.country_source = 'cf', xf_ml_user_geo.country_code, ''),
-				lookup_date = IF(xf_ml_user_geo.ip = VALUES(ip), xf_ml_user_geo.lookup_date, 0),
-				ip_date = VALUES(ip_date),
-				ip = VALUES(ip)
-		", [$lastId, $maxId]);
-
-		$registry->set('mlLastIpId', $maxId);
+		return $updated;
 	}
 
 	/**
@@ -489,43 +532,39 @@ class MemberList extends Repository
 
 	/**
 	 * Looks up countries with the free ip-api.com batch service (up to 100 IPs per request,
-	 * 15 requests a minute). Failed or private addresses are retried after 30 days.
+	 * 15 requests a minute). If that can't be reached (some hosts block plain HTTP), falls back to
+	 * the HTTPS service api.country.is, one address at a time. Failed or private addresses are
+	 * retried after 30 days.
 	 *
 	 * @param array $ips [ip text => ip binary]
 	 *
-	 * @return array ['done' => int, 'wait' => null | seconds to wait | -1 when unreachable]
+	 * @return array ['done' => int, 'found' => int, 'wait' => null | seconds to wait | -1 when unreachable, 'error' => string]
 	 */
 	public function lookUpCountries(array $ips)
 	{
-		$db = $this->db();
 		$found = [];
 		$wait = null;
+		$error = '';
+		$client = \XF::app()->http()->client();
 
 		try
 		{
-			$response = $this->app()->http()->client()->post('http://ip-api.com/batch?fields=status,countryCode,query', [
+			$response = $client->post('http://ip-api.com/batch?fields=status,countryCode,query', [
 				'json' => array_keys($ips),
 				'timeout' => 15,
 				'http_errors' => false,
 			]);
 
 			$status = $response->getStatusCode();
-			$remaining = $response->getHeaderLine('X-Rl');
 			$ttl = intval($response->getHeaderLine('X-Ttl'));
-
 			if ($status == 429)
 			{
-				return ['done' => 0, 'wait' => max(5, $ttl)];
+				return ['done' => 0, 'found' => 0, 'wait' => max(5, $ttl), 'error' => ''];
 			}
-			if ($status != 200)
-			{
-				return ['done' => 0, 'wait' => -1];
-			}
-
-			$results = json_decode(strval($response->getBody()), true);
+			$results = $status == 200 ? json_decode(strval($response->getBody()), true) : null;
 			if (!is_array($results))
 			{
-				return ['done' => 0, 'wait' => -1];
+				throw new \RuntimeException("ip-api.com answered HTTP $status");
 			}
 			foreach ($results AS $result)
 			{
@@ -535,7 +574,7 @@ class MemberList extends Repository
 					$found[$result['query']] = $result['countryCode'];
 				}
 			}
-
+			$remaining = $response->getHeaderLine('X-Rl');
 			if ($remaining !== '' && intval($remaining) <= 0)
 			{
 				$wait = max(1, $ttl);
@@ -543,10 +582,50 @@ class MemberList extends Repository
 		}
 		catch (\Exception $e)
 		{
-			\XF::logException($e, false, 'Member List country lookup: ');
-			return ['done' => 0, 'wait' => -1];
+			$error = 'ip-api.com: ' . $e->getMessage();
+
+			// Fallback: HTTPS, one address per request, so only a slice per run.
+			$ips = array_slice($ips, 0, 25, true);
+			$fallbackOk = false;
+			$checked = [];
+			foreach ($ips AS $ip => $bin)
+			{
+				try
+				{
+					$response = $client->get('https://api.country.is/' . $ip, [
+						'timeout' => 10,
+						'http_errors' => false,
+					]);
+					$status = $response->getStatusCode();
+					if ($status == 429)
+					{
+						break;
+					}
+					$fallbackOk = true;
+					$checked[$ip] = $bin;
+					$data = $status == 200 ? json_decode(strval($response->getBody()), true) : null;
+					if (is_array($data) && preg_match('/^[A-Z]{2}$/', strval($data['country'] ?? '')))
+					{
+						$found[$ip] = $data['country'];
+					}
+				}
+				catch (\Exception $e2)
+				{
+					$error .= '; api.country.is: ' . $e2->getMessage();
+					break;
+				}
+			}
+
+			if (!$fallbackOk)
+			{
+				\XF::logError('Member List country lookup failed. ' . $error);
+				return ['done' => 0, 'found' => 0, 'wait' => -1, 'error' => $error];
+			}
+			$wait = null;
+			$ips = $checked;
 		}
 
+		$db = $this->db();
 		$db->beginTransaction();
 		foreach ($ips AS $ip => $bin)
 		{
@@ -558,7 +637,7 @@ class MemberList extends Repository
 		}
 		$db->commit();
 
-		return ['done' => count($ips), 'wait' => $wait];
+		return ['done' => count($ips), 'found' => count($found), 'wait' => $wait, 'error' => ''];
 	}
 
 	public function getGeoStats()

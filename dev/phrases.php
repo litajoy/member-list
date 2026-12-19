@@ -46,6 +46,9 @@ return [
 	'ml_geo_stats' => 'Countries known: {known}, waiting for lookup: {pending}',
 	'ml_update_countries_now' => 'Update IPs and countries now',
 	'ml_lookup_started' => 'IP addresses and countries are being updated in the background.',
+	'ml_lookup_disabled' => 'Country lookup is switched off in Options > Member list.',
+	'ml_lookup_result' => 'Members with a new IP: {ips}. Addresses looked up: {done}, countries found: {found}. The rest continues in the background.',
+	'ml_lookup_error' => 'The country service could not be reached: {error}',
 	'ml_looking_up_countries' => 'Looking up member countries',
 
 	'ml_col_username' => 'Member',

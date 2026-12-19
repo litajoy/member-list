@@ -39,6 +39,11 @@ class Setup extends AbstractSetup
 
 	public function installStep2()
 	{
+		$this->grantViewPermission();
+	}
+
+	protected function grantViewPermission()
+	{
 		// Registered members can open the list (guests are asked to log in).
 		$this->db()->insertBulk('xf_permission_entry', [[
 			'user_group_id' => 2,
@@ -73,6 +78,14 @@ class Setup extends AbstractSetup
 	// ################################ UPGRADE ################################
 
 	// Future upgrade steps go here as upgradeVERSIONIDStepN().
+
+	public function upgrade1000170Step1()
+	{
+		// Make sure registered members have the view permission, and fill in IPs straight away.
+		$this->grantViewPermission();
+		$this->app->jobManager()->enqueueUnique('permissionRebuild', 'XF:PermissionRebuild', [], false);
+		$this->app->jobManager()->enqueueUnique('mlCountryLookup', 'MemberList:CountryLookup', [], false);
+	}
 
 	public function postUpgrade($previousVersion, array &$stateChanges)
 	{

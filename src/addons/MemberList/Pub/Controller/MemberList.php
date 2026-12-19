@@ -26,6 +26,19 @@ class MemberList extends AbstractController
 		$columns = $repo->getVisibleColumns('public', $staff);
 		$input = $repo->normalizeInput($this->getListInput(), $columns);
 
+		if ($staff)
+		{
+			// Pick up IP addresses logged since the last check (only new log rows are read).
+			try
+			{
+				$repo->syncLastIps(2);
+			}
+			catch (\Exception $e)
+			{
+				\XF::logException($e, false, 'Member List IP sync: ');
+			}
+		}
+
 		list($rows, $total) = $repo->getMembers($input, $columns, 'public', $visitor->canBypassUserPrivacy());
 
 		return $this->view('MemberList:MemberList\Index', 'ml_member_list', [

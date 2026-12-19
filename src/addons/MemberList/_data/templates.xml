@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates>
-  <template type="admin" title="ml_admin_member_list" version_id="1000070" version_string="1.0.0"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
+  <template type="admin" title="ml_admin_member_list" version_id="1000170" version_string="1.0.1"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
 
 <xf:pageaction>
 	<xf:button href="{{ link('options/groups', {'group_id': 'memberList'}) }}" icon="config">{{ phrase('ml_settings') }}</xf:button>
@@ -127,7 +127,7 @@
 		wrapperclass="block-outer block-outer--after" />
 </div>
 ]]></template>
-  <template type="public" title="ml_member_list" version_id="1000070" version_string="1.0.0"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
+  <template type="public" title="ml_member_list" version_id="1000170" version_string="1.0.1"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
 
 <xf:css src="ml_member_list.less" />
 
@@ -237,7 +237,7 @@
 		wrapperclass="block-outer block-outer--after" />
 </div>
 ]]></template>
-  <template type="public" title="ml_member_list.less" version_id="1000070" version_string="1.0.0"><![CDATA[.mlList-letters
+  <template type="public" title="ml_member_list.less" version_id="1000170" version_string="1.0.1"><![CDATA[.mlList-letters
 {
 	display: flex;
 	flex-wrap: wrap;
