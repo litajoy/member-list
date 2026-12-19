@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates>
-  <template type="admin" title="ml_admin_member_list" version_id="1000370" version_string="1.0.3"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
+  <template type="admin" title="ml_admin_member_list" version_id="1000470" version_string="1.0.4"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
 
 <xf:pageaction>
 	<xf:button href="{{ $xf.options.boardUrl }}/index.php?memberlist/" target="_blank">{{ phrase('ml_open_on_forum') }}</xf:button>
@@ -128,7 +128,7 @@
 		wrapperclass="block-outer block-outer--after" />
 </div>
 ]]></template>
-  <template type="admin" title="ml_admin_settings" version_id="1000370" version_string="1.0.3"><![CDATA[<xf:title>{{ phrase('ml_list_settings') }}</xf:title>
+  <template type="admin" title="ml_admin_settings" version_id="1000470" version_string="1.0.4"><![CDATA[<xf:title>{{ phrase('ml_list_settings') }}</xf:title>
 
 <xf:breadcrumb href="{{ link('member-list') }}">{{ phrase('ml_member_list') }}</xf:breadcrumb>
 
@@ -139,29 +139,22 @@
 	.mlCols-check input { width: 18px; height: 18px; }
 	.mlCols-note { font-size: @xf-fontSizeSmaller; color: @xf-textColorMuted; }
 	.mlCols-row.is-moved td { background: @xf-contentHighlightBg; }
+	.mlSet-general { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+	.mlSet-field { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+	.mlSet-number { width: 90px; }
+	.mlSet-select { width: auto; }
+	.mlSet-field input[type=checkbox] { width: 16px; height: 16px; }
+	.mlSet-hint { font-size: @xf-fontSizeSmaller; color: @xf-textColorMuted; padding-top: 0; }
 </xf:css>
 
 <xf:form action="{{ link('member-list/settings-save') }}" class="block">
-	<div class="block-container">
-		<h2 class="block-header">{{ phrase('ml_general') }}</h2>
-		<div class="block-body">
-			<xf:numberboxrow name="per_page" value="{$perPage}" min="10" max="500" step="5"
-				label="{{ phrase('option.mlPerPage') }}"
-				explain="{{ phrase('option_explain.mlPerPage') }}" />
-
-			<xf:selectrow name="default_sort" value="{$defaultSort}"
-				label="{{ phrase('option.mlDefaultSort') }}"
-				explain="{{ phrase('option_explain.mlDefaultSort') }}">
-				<xf:options source="$sortChoices" />
-			</xf:selectrow>
-
-			<xf:checkboxrow>
-				<xf:option name="country_lookup" value="1" selected="{$countryLookup}"
-					label="{{ phrase('option.mlCountryLookup') }}"
-					hint="{{ phrase('option_explain.mlCountryLookup') }}" />
-			</xf:checkboxrow>
+	<div class="block-outer">
+		<div class="block-outer-opposite">
+			<button type="submit" class="button button--primary button--icon button--icon--save"><span class="button-text">{{ phrase('save') }}</span></button>
+			<button type="submit" name="exit" value="1" class="button button--icon button--icon--save"><span class="button-text">{{ phrase('ml_save_and_exit') }}</span></button>
 		</div>
-
+	</div>
+	<div class="block-container">
 		<h2 class="block-header">{{ phrase('ml_columns') }}</h2>
 		<div class="block-row block-row--separated">{{ phrase('ml_columns_explain') }}</div>
 		<div class="block-body">
@@ -215,18 +208,26 @@
 				</table>
 			</div>
 		</div>
-		<dl class="formRow formSubmitRow formSubmitRow--sticky" data-xf-init="form-submit-row">
-			<dt></dt>
-			<dd>
-				<div class="formSubmitRow-main">
-					<div class="formSubmitRow-bar"></div>
-					<div class="formSubmitRow-controls">
-						<button type="submit" class="button button--primary button--icon button--icon--save"><span class="button-text">{{ phrase('save') }}</span></button>
-						<button type="submit" name="exit" value="1" class="button button--icon button--icon--save"><span class="button-text">{{ phrase('ml_save_and_exit') }}</span></button>
-					</div>
-				</div>
-			</dd>
-		</dl>
+		<h2 class="block-header">{{ phrase('ml_general') }}</h2>
+		<div class="block-body">
+			<div class="block-row mlSet-general">
+				<label class="mlSet-field">{{ phrase('option.mlPerPage') }}
+					<input type="number" name="per_page" value="{$perPage}" min="10" max="500" step="5" class="input mlSet-number" />
+				</label>
+				<label class="mlSet-field">{{ phrase('option.mlDefaultSort') }}
+					<select name="default_sort" class="input mlSet-select">
+						<xf:foreach loop="$sortChoices" key="$sortKey" value="$sortLabel">
+							<option value="{$sortKey}" {{ $sortKey == $defaultSort ? 'selected' : '' }}>{$sortLabel}</option>
+						</xf:foreach>
+					</select>
+				</label>
+				<label class="mlSet-field">
+					<input type="checkbox" name="country_lookup" value="1" {{ $countryLookup ? 'checked' : '' }} />
+					{{ phrase('option.mlCountryLookup') }}
+				</label>
+			</div>
+			<div class="block-row mlSet-hint">{{ phrase('ml_country_lookup_short') }}</div>
+		</div>
 	</div>
 </xf:form>
 
@@ -269,7 +270,7 @@
 	})();
 </xf:js>
 ]]></template>
-  <template type="public" title="ml_member_list" version_id="1000370" version_string="1.0.3"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
+  <template type="public" title="ml_member_list" version_id="1000470" version_string="1.0.4"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
 
 <xf:css src="ml_member_list.less" />
 
@@ -385,7 +386,7 @@
 		wrapperclass="block-outer block-outer--after" />
 </div>
 ]]></template>
-  <template type="public" title="ml_member_list.less" version_id="1000370" version_string="1.0.3"><![CDATA[.mlList-letters
+  <template type="public" title="ml_member_list.less" version_id="1000470" version_string="1.0.4"><![CDATA[.mlList-letters
 {
 	display: flex;
 	flex-wrap: wrap;

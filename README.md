@@ -4,7 +4,7 @@ A vBulletin-style member list: every member in one table, sortable by clicking a
 
 ## Features (v1.0.0)
 
-- **Public page** at `/memberlist/` (its own "Member list" tab in the navigation), visible to registered members. Guests are asked to log in.
+- **Public page** at `/memberlist/` (Members > Member list in the navigation), visible to registered members. Guests are asked to log in.
 - **Columns**: member (avatar, name, user title), group, joined, last activity, messages (links to the member's posts), reaction score, trophy points, location. Admin CP > Users > User customization > Member list > **Columns** **Settings** holds everything on one screen: rows per page, default sort, country lookup, and which columns each list (public and admin) shows and in what order. Dates show as dd/mm/yyyy.
 - **Staff-only columns**: last IP address and country, shown to anyone who can view IP addresses (XenForo's own *View IP addresses* permission), with a country filter.
 - **Letter bar** (All, #, A–Z, А–Я), name search, group filter, rows per page (25/50/100/200), paging. Links keep the current sort and filters, so a view can be bookmarked or shared.
