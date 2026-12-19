@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <routes>
   <route route_type="admin" route_prefix="member-list" format="" controller="MemberList:MemberList" context="memberList"/>
-  <route route_type="public" route_prefix="memberlist" format="" controller="MemberList:MemberList" context="mlMemberList"/>
+  <route route_type="public" route_prefix="memberlist" format="" controller="MemberList:MemberList" context="mlMemberListTab"/>
 </routes>

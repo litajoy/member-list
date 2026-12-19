@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation>
-  <navigation_entry navigation_id="mlMemberList" parent_navigation_id="" display_order="410" navigation_type_id="basic" enabled="1"><![CDATA[{"link":"{{ link('memberlist') }}","display_condition":"$xf.visitor.user_id && $xf.visitor.hasPermission('memberList', 'view')","extra_attributes":[]}]]></navigation_entry>
+  <navigation_entry navigation_id="mlMemberListTab" parent_navigation_id="" display_order="410" navigation_type_id="basic" enabled="1"><![CDATA[{"link":"{{ link('memberlist') }}","display_condition":"$xf.visitor.user_id","extra_attributes":[]}]]></navigation_entry>
 </navigation>

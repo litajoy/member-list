@@ -118,31 +118,50 @@ class MemberList extends AbstractController
 		return $this->redirect($this->buildLink('member-list'), $message);
 	}
 
-	public function actionColumns()
+	/**
+	 * One settings screen: general settings and the column layout.
+	 */
+	public function actionSettings()
 	{
 		$repo = $this->getMemberListRepo();
 		$defs = $repo->getColumnDefinitions();
+		$options = $this->options();
 
 		$columns = [];
+		$sortChoices = [];
 		foreach ($repo->getColumnConfig() AS $key => $flags)
 		{
+			$label = \XF::phrase($defs[$key]['phrase']);
 			$columns[] = [
 				'key' => $key,
-				'label' => \XF::phrase($defs[$key]['phrase']),
+				'label' => $label,
 				'public' => $flags['public'] || $key === 'username',
 				'admin' => $flags['admin'] || $key === 'username',
 				'locked' => $key === 'username',
 				'publicAllowed' => !in_array($key, $repo::ADMIN_ONLY, true),
 				'staffOnly' => in_array($key, $repo::STAFF_ONLY, true),
 			];
+			if (!in_array($key, $repo::ADMIN_ONLY, true) && !in_array($key, $repo::STAFF_ONLY, true))
+			{
+				$sortChoices[$key] = $label;
+			}
 		}
 
-		return $this->view('MemberList:MemberList\Columns', 'ml_admin_columns', [
+		return $this->view('MemberList:MemberList\Settings', 'ml_admin_settings', [
 			'columns' => $columns,
+			'sortChoices' => $sortChoices,
+			'perPage' => intval($options->mlPerPage ?? 50),
+			'defaultSort' => strval($options->mlDefaultSort ?? 'username'),
+			'countryLookup' => (bool)($options->mlCountryLookup ?? true),
 		]);
 	}
 
-	public function actionColumnsSave()
+	public function actionColumns()
+	{
+		return $this->redirectPermanently($this->buildLink('member-list/settings'));
+	}
+
+	public function actionSettingsSave()
 	{
 		$this->assertPostOnly();
 
@@ -150,10 +169,26 @@ class MemberList extends AbstractController
 			'order' => 'array-str',
 			'public' => 'array-bool',
 			'admin' => 'array-bool',
+			'per_page' => 'uint',
+			'default_sort' => 'str',
+			'country_lookup' => 'bool',
+			'exit' => 'bool',
 		]);
-		$this->getMemberListRepo()->saveColumnConfig($input['order'], $input['public'], $input['admin']);
 
-		return $this->redirect($this->buildLink('member-list/columns'), \XF::phrase('ml_columns_saved'));
+		$repo = $this->getMemberListRepo();
+		$repo->saveColumnConfig($input['order'], $input['public'], $input['admin']);
+
+		$defs = $repo->getColumnDefinitions();
+		$this->repository('XF:Option')->updateOptions([
+			'mlPerPage' => max(10, min(500, $input['per_page'] ?: 50)),
+			'mlDefaultSort' => isset($defs[$input['default_sort']]) ? $input['default_sort'] : 'username',
+			'mlCountryLookup' => $input['country_lookup'] ? 1 : 0,
+		]);
+
+		return $this->redirect(
+			$this->buildLink($input['exit'] ? 'member-list' : 'member-list/settings'),
+			\XF::phrase('ml_settings_saved')
+		);
 	}
 
 	protected function getListInput()

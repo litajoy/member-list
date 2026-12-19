@@ -4,7 +4,7 @@
 
 <xf:if is="$xf.visitor.is_admin">
 	<xf:pageaction>
-		<xf:button href="{{ base_url('admin.php?member-list/columns') }}">{{ phrase('ml_columns') }}</xf:button>
+		<xf:button href="{{ base_url('admin.php?member-list/settings') }}">{{ phrase('ml_settings') }}</xf:button>
 	</xf:pageaction>
 </xf:if>
 
@@ -77,9 +77,9 @@
 											<xf:elseif is="$col.key == 'group'" />
 												{$row.group}
 											<xf:elseif is="$col.key == 'joined'" />
-												<xf:date time="{$row.user.register_date}" />
+												{$row.joinedText}
 											<xf:elseif is="$col.key == 'activity'" />
-												<xf:if is="$row.activity"><xf:date time="{$row.activity}" /><xf:else /><span class="mlList-muted">&ndash;</span></xf:if>
+												<xf:if is="$row.activityText">{$row.activityText}<xf:else /><span class="mlList-muted">&ndash;</span></xf:if>
 											<xf:elseif is="$col.key == 'posts'" />
 												<a href="{{ link('search/member', null, {'user_id': $row.user.user_id}) }}" rel="nofollow">{{ number($row.user.message_count) }}</a>
 											<xf:elseif is="$col.key == 'reactions'" />

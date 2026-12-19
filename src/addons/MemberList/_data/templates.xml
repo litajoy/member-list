@@ -1,120 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates>
-  <template type="admin" title="ml_admin_columns" version_id="1000270" version_string="1.0.2"><![CDATA[<xf:title>{{ phrase('ml_columns') }}</xf:title>
-
-<xf:breadcrumb href="{{ link('member-list') }}">{{ phrase('ml_member_list') }}</xf:breadcrumb>
-
-<xf:css>
-	.mlCols-move { white-space: nowrap; text-align: right; }
-	.mlCols-move .button { min-width: 0; padding-left: 10px; padding-right: 10px; }
-	.mlCols-check { text-align: center; width: 140px; }
-	.mlCols-check input { width: 18px; height: 18px; }
-	.mlCols-note { font-size: @xf-fontSizeSmaller; color: @xf-textColorMuted; }
-	.mlCols-row.is-moved td { background: @xf-contentHighlightBg; }
-</xf:css>
-
-<xf:form action="{{ link('member-list/columns-save') }}" class="block">
-	<div class="block-container">
-		<div class="block-row block-row--separated">{{ phrase('ml_columns_explain') }}</div>
-		<div class="block-body">
-			<div class="dataList">
-				<table class="dataList-table">
-					<thead>
-						<tr class="dataList-row dataList-row--header dataList-row--noHover">
-							<th class="dataList-cell">{{ phrase('ml_column') }}</th>
-							<th class="dataList-cell mlCols-check">{{ phrase('ml_on_public_list') }}</th>
-							<th class="dataList-cell mlCols-check">{{ phrase('ml_on_admin_list') }}</th>
-							<th class="dataList-cell mlCols-move">{{ phrase('ml_move') }}</th>
-						</tr>
-					</thead>
-					<tbody class="js-mlCols">
-						<xf:foreach loop="$columns" value="$col">
-							<tr class="dataList-row mlCols-row">
-								<td class="dataList-cell">
-									<input type="hidden" name="order[]" value="{$col.key}" />
-									<b>{$col.label}</b>
-									<xf:if is="$col.locked">
-										<div class="mlCols-note">{{ phrase('ml_column_always_shown') }}</div>
-									<xf:elseif is="$col.staffOnly" />
-										<div class="mlCols-note">{{ phrase('ml_column_staff_only') }}</div>
-									<xf:elseif is="!$col.publicAllowed" />
-										<div class="mlCols-note">{{ phrase('ml_column_admin_only') }}</div>
-									</xf:if>
-								</td>
-								<td class="dataList-cell mlCols-check">
-									<xf:if is="$col.locked">
-										<input type="checkbox" checked="checked" disabled="disabled" />
-									<xf:elseif is="$col.publicAllowed" />
-										<input type="checkbox" name="public[{$col.key}]" value="1" {{ $col.public ? 'checked' : '' }} />
-									<xf:else />
-										&ndash;
-									</xf:if>
-								</td>
-								<td class="dataList-cell mlCols-check">
-									<xf:if is="$col.locked">
-										<input type="checkbox" checked="checked" disabled="disabled" />
-									<xf:else />
-										<input type="checkbox" name="admin[{$col.key}]" value="1" {{ $col.admin ? 'checked' : '' }} />
-									</xf:if>
-								</td>
-								<td class="dataList-cell mlCols-move">
-									<button type="button" class="button button--small js-mlUp" title="{{ phrase('ml_move_up') }}"><xf:fa icon="fa-arrow-up" /></button>
-									<button type="button" class="button button--small js-mlDown" title="{{ phrase('ml_move_down') }}"><xf:fa icon="fa-arrow-down" /></button>
-								</td>
-							</tr>
-						</xf:foreach>
-					</tbody>
-				</table>
-			</div>
-		</div>
-		<xf:submitrow icon="save" sticky="true" />
-	</div>
-</xf:form>
-
-<xf:js>
-	(function ()
-	{
-		var body = document.querySelector('.js-mlCols');
-		if (!body || body.getAttribute('data-ml-ready'))
-		{
-			return;
-		}
-		body.setAttribute('data-ml-ready', '1');
-		body.addEventListener('click', function (e)
-		{
-			var button = e.target.closest('.js-mlUp, .js-mlDown');
-			if (!button)
-			{
-				return;
-			}
-			e.preventDefault();
-			var row = button.closest('tr');
-			if (button.classList.contains('js-mlUp'))
-			{
-				if (row.previousElementSibling)
-				{
-					body.insertBefore(row, row.previousElementSibling);
-				}
-			}
-			else if (row.nextElementSibling)
-			{
-				body.insertBefore(row.nextElementSibling, row);
-			}
-			var rows = body.querySelectorAll('tr');
-			for (var i = 0; i < rows.length; i++)
-			{
-				rows[i].classList.remove('is-moved');
-			}
-			row.classList.add('is-moved');
-		});
-	})();
-</xf:js>
-]]></template>
-  <template type="admin" title="ml_admin_member_list" version_id="1000270" version_string="1.0.2"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
+  <template type="admin" title="ml_admin_member_list" version_id="1000370" version_string="1.0.3"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
 
 <xf:pageaction>
-	<xf:button href="{{ link('member-list/columns') }}">{{ phrase('ml_columns') }}</xf:button>
-	<xf:button href="{{ link('options/groups', {'group_id': 'memberList'}) }}" icon="config">{{ phrase('ml_settings') }}</xf:button>
+	<xf:button href="{{ $xf.options.boardUrl }}/index.php?memberlist/" target="_blank">{{ phrase('ml_open_on_forum') }}</xf:button>
+	<xf:button href="{{ link('member-list/settings') }}">{{ phrase('ml_settings') }}</xf:button>
 </xf:pageaction>
 
 <xf:css>
@@ -196,9 +86,9 @@
 										<xf:elseif is="$col.key == 'state'" />
 											{$row.state}
 										<xf:elseif is="$col.key == 'joined'" />
-											<span class="mlAdmin-nowrap"><xf:date time="{$row.user.register_date}" /></span>
+											<span class="mlAdmin-nowrap">{$row.joinedText}</span>
 										<xf:elseif is="$col.key == 'activity'" />
-											<span class="mlAdmin-nowrap"><xf:date time="{$row.user.last_activity}" /></span>
+											<span class="mlAdmin-nowrap">{$row.activityText}</span>
 										<xf:elseif is="$col.key == 'posts'" />
 											{{ number($row.user.message_count) }}
 										<xf:elseif is="$col.key == 'reactions'" />
@@ -238,13 +128,154 @@
 		wrapperclass="block-outer block-outer--after" />
 </div>
 ]]></template>
-  <template type="public" title="ml_member_list" version_id="1000270" version_string="1.0.2"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
+  <template type="admin" title="ml_admin_settings" version_id="1000370" version_string="1.0.3"><![CDATA[<xf:title>{{ phrase('ml_list_settings') }}</xf:title>
+
+<xf:breadcrumb href="{{ link('member-list') }}">{{ phrase('ml_member_list') }}</xf:breadcrumb>
+
+<xf:css>
+	.mlCols-move { white-space: nowrap; text-align: right; }
+	.mlCols-move .button { min-width: 0; padding-left: 10px; padding-right: 10px; }
+	.mlCols-check { text-align: center; width: 140px; }
+	.mlCols-check input { width: 18px; height: 18px; }
+	.mlCols-note { font-size: @xf-fontSizeSmaller; color: @xf-textColorMuted; }
+	.mlCols-row.is-moved td { background: @xf-contentHighlightBg; }
+</xf:css>
+
+<xf:form action="{{ link('member-list/settings-save') }}" class="block">
+	<div class="block-container">
+		<h2 class="block-header">{{ phrase('ml_general') }}</h2>
+		<div class="block-body">
+			<xf:numberboxrow name="per_page" value="{$perPage}" min="10" max="500" step="5"
+				label="{{ phrase('option.mlPerPage') }}"
+				explain="{{ phrase('option_explain.mlPerPage') }}" />
+
+			<xf:selectrow name="default_sort" value="{$defaultSort}"
+				label="{{ phrase('option.mlDefaultSort') }}"
+				explain="{{ phrase('option_explain.mlDefaultSort') }}">
+				<xf:options source="$sortChoices" />
+			</xf:selectrow>
+
+			<xf:checkboxrow>
+				<xf:option name="country_lookup" value="1" selected="{$countryLookup}"
+					label="{{ phrase('option.mlCountryLookup') }}"
+					hint="{{ phrase('option_explain.mlCountryLookup') }}" />
+			</xf:checkboxrow>
+		</div>
+
+		<h2 class="block-header">{{ phrase('ml_columns') }}</h2>
+		<div class="block-row block-row--separated">{{ phrase('ml_columns_explain') }}</div>
+		<div class="block-body">
+			<div class="dataList">
+				<table class="dataList-table">
+					<thead>
+						<tr class="dataList-row dataList-row--header dataList-row--noHover">
+							<th class="dataList-cell">{{ phrase('ml_column') }}</th>
+							<th class="dataList-cell mlCols-check">{{ phrase('ml_on_public_list') }}</th>
+							<th class="dataList-cell mlCols-check">{{ phrase('ml_on_admin_list') }}</th>
+							<th class="dataList-cell mlCols-move">{{ phrase('ml_move') }}</th>
+						</tr>
+					</thead>
+					<tbody class="js-mlCols">
+						<xf:foreach loop="$columns" value="$col">
+							<tr class="dataList-row mlCols-row">
+								<td class="dataList-cell">
+									<input type="hidden" name="order[]" value="{$col.key}" />
+									<b>{$col.label}</b>
+									<xf:if is="$col.locked">
+										<div class="mlCols-note">{{ phrase('ml_column_always_shown') }}</div>
+									<xf:elseif is="$col.staffOnly" />
+										<div class="mlCols-note">{{ phrase('ml_column_staff_only') }}</div>
+									<xf:elseif is="!$col.publicAllowed" />
+										<div class="mlCols-note">{{ phrase('ml_column_admin_only') }}</div>
+									</xf:if>
+								</td>
+								<td class="dataList-cell mlCols-check">
+									<xf:if is="$col.locked">
+										<input type="checkbox" checked="checked" disabled="disabled" />
+									<xf:elseif is="$col.publicAllowed" />
+										<input type="checkbox" name="public[{$col.key}]" value="1" {{ $col.public ? 'checked' : '' }} />
+									<xf:else />
+										&ndash;
+									</xf:if>
+								</td>
+								<td class="dataList-cell mlCols-check">
+									<xf:if is="$col.locked">
+										<input type="checkbox" checked="checked" disabled="disabled" />
+									<xf:else />
+										<input type="checkbox" name="admin[{$col.key}]" value="1" {{ $col.admin ? 'checked' : '' }} />
+									</xf:if>
+								</td>
+								<td class="dataList-cell mlCols-move">
+									<button type="button" class="button button--small js-mlUp" title="{{ phrase('ml_move_up') }}"><xf:fa icon="fa-arrow-up" /></button>
+									<button type="button" class="button button--small js-mlDown" title="{{ phrase('ml_move_down') }}"><xf:fa icon="fa-arrow-down" /></button>
+								</td>
+							</tr>
+						</xf:foreach>
+					</tbody>
+				</table>
+			</div>
+		</div>
+		<dl class="formRow formSubmitRow formSubmitRow--sticky" data-xf-init="form-submit-row">
+			<dt></dt>
+			<dd>
+				<div class="formSubmitRow-main">
+					<div class="formSubmitRow-bar"></div>
+					<div class="formSubmitRow-controls">
+						<button type="submit" class="button button--primary button--icon button--icon--save"><span class="button-text">{{ phrase('save') }}</span></button>
+						<button type="submit" name="exit" value="1" class="button button--icon button--icon--save"><span class="button-text">{{ phrase('ml_save_and_exit') }}</span></button>
+					</div>
+				</div>
+			</dd>
+		</dl>
+	</div>
+</xf:form>
+
+<xf:js>
+	(function ()
+	{
+		var body = document.querySelector('.js-mlCols');
+		if (!body || body.getAttribute('data-ml-ready'))
+		{
+			return;
+		}
+		body.setAttribute('data-ml-ready', '1');
+		body.addEventListener('click', function (e)
+		{
+			var button = e.target.closest('.js-mlUp, .js-mlDown');
+			if (!button)
+			{
+				return;
+			}
+			e.preventDefault();
+			var row = button.closest('tr');
+			if (button.classList.contains('js-mlUp'))
+			{
+				if (row.previousElementSibling)
+				{
+					body.insertBefore(row, row.previousElementSibling);
+				}
+			}
+			else if (row.nextElementSibling)
+			{
+				body.insertBefore(row.nextElementSibling, row);
+			}
+			var rows = body.querySelectorAll('tr');
+			for (var i = 0; i < rows.length; i++)
+			{
+				rows[i].classList.remove('is-moved');
+			}
+			row.classList.add('is-moved');
+		});
+	})();
+</xf:js>
+]]></template>
+  <template type="public" title="ml_member_list" version_id="1000370" version_string="1.0.3"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
 
 <xf:css src="ml_member_list.less" />
 
 <xf:if is="$xf.visitor.is_admin">
 	<xf:pageaction>
-		<xf:button href="{{ base_url('admin.php?member-list/columns') }}">{{ phrase('ml_columns') }}</xf:button>
+		<xf:button href="{{ base_url('admin.php?member-list/settings') }}">{{ phrase('ml_settings') }}</xf:button>
 	</xf:pageaction>
 </xf:if>
 
@@ -317,9 +348,9 @@
 											<xf:elseif is="$col.key == 'group'" />
 												{$row.group}
 											<xf:elseif is="$col.key == 'joined'" />
-												<xf:date time="{$row.user.register_date}" />
+												{$row.joinedText}
 											<xf:elseif is="$col.key == 'activity'" />
-												<xf:if is="$row.activity"><xf:date time="{$row.activity}" /><xf:else /><span class="mlList-muted">&ndash;</span></xf:if>
+												<xf:if is="$row.activityText">{$row.activityText}<xf:else /><span class="mlList-muted">&ndash;</span></xf:if>
 											<xf:elseif is="$col.key == 'posts'" />
 												<a href="{{ link('search/member', null, {'user_id': $row.user.user_id}) }}" rel="nofollow">{{ number($row.user.message_count) }}</a>
 											<xf:elseif is="$col.key == 'reactions'" />
@@ -354,7 +385,7 @@
 		wrapperclass="block-outer block-outer--after" />
 </div>
 ]]></template>
-  <template type="public" title="ml_member_list.less" version_id="1000270" version_string="1.0.2"><![CDATA[.mlList-letters
+  <template type="public" title="ml_member_list.less" version_id="1000370" version_string="1.0.3"><![CDATA[.mlList-letters
 {
 	display: flex;
 	flex-wrap: wrap;

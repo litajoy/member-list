@@ -367,8 +367,12 @@ class MemberList extends Repository
 				$user = $users[$userId];
 				$code = strval($info['country_code'] ?? '');
 
+				$activity = ($bypassPrivacy || $user->visible) ? intval($user->last_activity) : 0;
 				$rows[] = [
 					'user' => $user,
+					// Plain dd/mm/yyyy everywhere: no "today", "yesterday" or weekday names.
+					'joinedText' => $this->formatDate($user->register_date, $language),
+					'activityText' => $activity ? $this->formatDate($activity, $language) : '',
 					'group' => strval($info['group_title'] ?? ''),
 					'activity' => ($bypassPrivacy || $user->visible) ? intval($user->last_activity) : 0,
 					'ip' => !empty($info['ip']) ? \XF\Util\Ip::convertIpBinaryToString($info['ip']) : '',
@@ -436,6 +440,17 @@ class MemberList extends Repository
 			];
 		}
 		return $out;
+	}
+
+	public function formatDate($timestamp, $language = null)
+	{
+		$timestamp = intval($timestamp);
+		if (!$timestamp)
+		{
+			return '';
+		}
+		$language = $language ?: \XF::language();
+		return $language->date($timestamp, 'd/m/Y');
 	}
 
 	public function getUserGroupTitles()

@@ -11,7 +11,8 @@ class MemberList extends AbstractController
 	{
 		$this->assertRegistrationRequired();
 
-		if (!\XF::visitor()->hasPermission('memberList', 'view'))
+		$visitor = \XF::visitor();
+		if (!$visitor->hasPermission('memberList', 'view') && !$visitor->is_admin && !$visitor->is_moderator)
 		{
 			throw $this->exception($this->noPermission());
 		}

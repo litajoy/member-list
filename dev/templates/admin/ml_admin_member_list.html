@@ -1,8 +1,8 @@
 <xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
 
 <xf:pageaction>
-	<xf:button href="{{ link('member-list/columns') }}">{{ phrase('ml_columns') }}</xf:button>
-	<xf:button href="{{ link('options/groups', {'group_id': 'memberList'}) }}" icon="config">{{ phrase('ml_settings') }}</xf:button>
+	<xf:button href="{{ $xf.options.boardUrl }}/index.php?memberlist/" target="_blank">{{ phrase('ml_open_on_forum') }}</xf:button>
+	<xf:button href="{{ link('member-list/settings') }}">{{ phrase('ml_settings') }}</xf:button>
 </xf:pageaction>
 
 <xf:css>
@@ -84,9 +84,9 @@
 										<xf:elseif is="$col.key == 'state'" />
 											{$row.state}
 										<xf:elseif is="$col.key == 'joined'" />
-											<span class="mlAdmin-nowrap"><xf:date time="{$row.user.register_date}" /></span>
+											<span class="mlAdmin-nowrap">{$row.joinedText}</span>
 										<xf:elseif is="$col.key == 'activity'" />
-											<span class="mlAdmin-nowrap"><xf:date time="{$row.user.last_activity}" /></span>
+											<span class="mlAdmin-nowrap">{$row.activityText}</span>
 										<xf:elseif is="$col.key == 'posts'" />
 											{{ number($row.user.message_count) }}
 										<xf:elseif is="$col.key == 'reactions'" />
