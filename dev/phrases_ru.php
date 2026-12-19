@@ -33,6 +33,7 @@ return [
 	'ml_settings_saved' => 'Настройки сохранены.',
 	'ml_open_on_forum' => 'Открыть на форуме',
 	'ml_country_lookup_short' => 'Страна берётся из Cloudflare или, если включено, из бесплатного сервиса ip-api.com по последнему IP участника. IP и страну видит только персонал с правом просмотра IP.',
+	'ml_search' => 'Поиск',
 	'ml_member_list' => 'Список участников',
 	'ml_settings' => 'Настройки',
 	'ml_viewing_member_list' => 'Просматривает список участников',

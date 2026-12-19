@@ -2,11 +2,9 @@
 
 <xf:css src="ml_member_list.less" />
 
-<xf:if is="$xf.visitor.is_admin">
-	<xf:pageaction>
-		<xf:button href="{{ base_url('admin.php?member-list/settings') }}">{{ phrase('ml_settings') }}</xf:button>
-	</xf:pageaction>
-</xf:if>
+<xf:pageaction>
+	<button type="button" class="button button--icon button--icon--search js-mlSearchToggle"><span class="button-text">{{ phrase('ml_search') }}</span></button>
+</xf:pageaction>
 
 <div class="block mlList">
 	<div class="block-container">
@@ -16,7 +14,7 @@
 			</xf:foreach>
 		</div>
 
-		<xf:form action="{{ link('memberlist/filter') }}" class="mlList-filters block-row block-row--separated">
+		<xf:form action="{{ link('memberlist/filter') }}" class="mlList-filters block-row block-row--separated js-mlFilters {{ $searchOpen ? 'is-open' : '' }}">
 			<input type="hidden" name="sort" value="{$input.sort}" />
 			<input type="hidden" name="dir" value="{$input.dir}" />
 			<input type="hidden" name="letter" value="{$input.letter}" />
@@ -113,3 +111,28 @@
 		link="memberlist" params="{$linkParams}"
 		wrapperclass="block-outer block-outer--after" />
 </div>
+
+<xf:js>
+	(function ()
+	{
+		var button = document.querySelector('.js-mlSearchToggle');
+		var form = document.querySelector('.js-mlFilters');
+		if (!button || !form || button.getAttribute('data-ml-ready'))
+		{
+			return;
+		}
+		button.setAttribute('data-ml-ready', '1');
+		button.addEventListener('click', function ()
+		{
+			form.classList.toggle('is-open');
+			if (form.classList.contains('is-open'))
+			{
+				var field = form.querySelector('input[name=q]');
+				if (field)
+				{
+					field.focus();
+				}
+			}
+		});
+	})();
+</xf:js>

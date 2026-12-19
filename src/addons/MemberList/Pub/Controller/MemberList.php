@@ -55,6 +55,9 @@ class MemberList extends AbstractController
 			'countries' => $staff ? $repo->getCountryChoices() : [],
 			'perPageChoices' => array_combine($repo::PER_PAGE_CHOICES, $repo::PER_PAGE_CHOICES),
 			'staff' => $staff,
+			// The search fields stay hidden behind the Search button unless a search is in use.
+			'searchOpen' => ($input['q'] !== '' || $input['group'] || $input['country'] !== ''
+				|| $input['per_page'] != $repo->normalizeInput([], $columns)['per_page']),
 			'filtered' => ($input['q'] !== '' || $input['group'] || $input['country'] !== '' || $input['letter'] !== ''),
 		]);
 	}

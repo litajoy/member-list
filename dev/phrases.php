@@ -33,6 +33,7 @@ return [
 	'ml_settings_saved' => 'Settings saved.',
 	'ml_open_on_forum' => 'Open on forum',
 	'ml_country_lookup_short' => 'Country comes from Cloudflare or, when switched on, from the free ip-api.com service using members\' last IP address. Only staff who can view IP addresses see IP and country.',
+	'ml_search' => 'Search',
 	'ml_member_list' => 'Member list',
 	'ml_settings' => 'Settings',
 	'ml_viewing_member_list' => 'Viewing member list',

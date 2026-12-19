@@ -47,6 +47,7 @@ return array (
   'ml_open_on_forum' => 'Открыть на форуме',
   'ml_reset' => 'Сбросить',
   'ml_save_and_exit' => 'Сохранить и выйти',
+  'ml_search' => 'Поиск',
   'ml_settings' => 'Настройки',
   'ml_settings_saved' => 'Настройки сохранены.',
   'ml_show' => 'Показать',

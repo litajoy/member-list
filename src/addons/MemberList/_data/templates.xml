@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates>
-  <template type="admin" title="ml_admin_member_list" version_id="1000470" version_string="1.0.4"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
+  <template type="admin" title="ml_admin_member_list" version_id="1000570" version_string="1.0.5"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
 
 <xf:pageaction>
 	<xf:button href="{{ $xf.options.boardUrl }}/index.php?memberlist/" target="_blank">{{ phrase('ml_open_on_forum') }}</xf:button>
@@ -128,7 +128,7 @@
 		wrapperclass="block-outer block-outer--after" />
 </div>
 ]]></template>
-  <template type="admin" title="ml_admin_settings" version_id="1000470" version_string="1.0.4"><![CDATA[<xf:title>{{ phrase('ml_list_settings') }}</xf:title>
+  <template type="admin" title="ml_admin_settings" version_id="1000570" version_string="1.0.5"><![CDATA[<xf:title>{{ phrase('ml_list_settings') }}</xf:title>
 
 <xf:breadcrumb href="{{ link('member-list') }}">{{ phrase('ml_member_list') }}</xf:breadcrumb>
 
@@ -270,15 +270,13 @@
 	})();
 </xf:js>
 ]]></template>
-  <template type="public" title="ml_member_list" version_id="1000470" version_string="1.0.4"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
+  <template type="public" title="ml_member_list" version_id="1000570" version_string="1.0.5"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
 
 <xf:css src="ml_member_list.less" />
 
-<xf:if is="$xf.visitor.is_admin">
-	<xf:pageaction>
-		<xf:button href="{{ base_url('admin.php?member-list/settings') }}">{{ phrase('ml_settings') }}</xf:button>
-	</xf:pageaction>
-</xf:if>
+<xf:pageaction>
+	<button type="button" class="button button--icon button--icon--search js-mlSearchToggle"><span class="button-text">{{ phrase('ml_search') }}</span></button>
+</xf:pageaction>
 
 <div class="block mlList">
 	<div class="block-container">
@@ -288,7 +286,7 @@
 			</xf:foreach>
 		</div>
 
-		<xf:form action="{{ link('memberlist/filter') }}" class="mlList-filters block-row block-row--separated">
+		<xf:form action="{{ link('memberlist/filter') }}" class="mlList-filters block-row block-row--separated js-mlFilters {{ $searchOpen ? 'is-open' : '' }}">
 			<input type="hidden" name="sort" value="{$input.sort}" />
 			<input type="hidden" name="dir" value="{$input.dir}" />
 			<input type="hidden" name="letter" value="{$input.letter}" />
@@ -385,8 +383,33 @@
 		link="memberlist" params="{$linkParams}"
 		wrapperclass="block-outer block-outer--after" />
 </div>
+
+<xf:js>
+	(function ()
+	{
+		var button = document.querySelector('.js-mlSearchToggle');
+		var form = document.querySelector('.js-mlFilters');
+		if (!button || !form || button.getAttribute('data-ml-ready'))
+		{
+			return;
+		}
+		button.setAttribute('data-ml-ready', '1');
+		button.addEventListener('click', function ()
+		{
+			form.classList.toggle('is-open');
+			if (form.classList.contains('is-open'))
+			{
+				var field = form.querySelector('input[name=q]');
+				if (field)
+				{
+					field.focus();
+				}
+			}
+		});
+	})();
+</xf:js>
 ]]></template>
-  <template type="public" title="ml_member_list.less" version_id="1000470" version_string="1.0.4"><![CDATA[.mlList-letters
+  <template type="public" title="ml_member_list.less" version_id="1000570" version_string="1.0.5"><![CDATA[.mlList-letters
 {
 	display: flex;
 	flex-wrap: wrap;
@@ -416,6 +439,16 @@
 		font-weight: @xf-fontWeightHeavy;
 		background: @xf-contentHighlightBg;
 		border-color: @xf-borderColorFeature;
+	}
+}
+
+.mlList-filters
+{
+	display: none;
+
+	&.is-open
+	{
+		display: block;
 	}
 }
 
