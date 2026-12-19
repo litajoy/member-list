@@ -37,6 +37,84 @@ class MemberList extends Repository
 	}
 
 	/**
+	 * Columns that can never appear on the public list (email) or only make sense in the admin list (state).
+	 */
+	const ADMIN_ONLY = ['email', 'state'];
+
+	/**
+	 * Columns shown on the public list only to visitors who can view IP addresses.
+	 */
+	const STAFF_ONLY = ['ip', 'country'];
+
+	/**
+	 * Column layout: [key => ['public' => bool, 'admin' => bool]] in display order.
+	 * Set on Admin CP > Member list > Columns, kept in the data registry.
+	 */
+	public function getColumnConfig()
+	{
+		$defaults = [
+			'username' => ['public' => true, 'admin' => true],
+			'group' => ['public' => true, 'admin' => true],
+			'email' => ['public' => false, 'admin' => true],
+			'state' => ['public' => false, 'admin' => true],
+			'joined' => ['public' => true, 'admin' => true],
+			'activity' => ['public' => true, 'admin' => true],
+			'posts' => ['public' => true, 'admin' => true],
+			'reactions' => ['public' => true, 'admin' => true],
+			'points' => ['public' => true, 'admin' => false],
+			'location' => ['public' => true, 'admin' => false],
+			'ip' => ['public' => true, 'admin' => true],
+			'country' => ['public' => true, 'admin' => true],
+		];
+
+		$saved = \XF::app()->registry()->get('mlColumns');
+		if (!is_array($saved) || !$saved)
+		{
+			return $defaults;
+		}
+
+		$config = [];
+		foreach ($saved AS $key => $flags)
+		{
+			if (isset($defaults[$key]) && is_array($flags))
+			{
+				$config[$key] = [
+					'public' => !empty($flags['public']),
+					'admin' => !empty($flags['admin']),
+				];
+			}
+		}
+		// Columns added in later versions go at the end with their defaults.
+		foreach ($defaults AS $key => $flags)
+		{
+			if (!isset($config[$key]))
+			{
+				$config[$key] = $flags;
+			}
+		}
+		return $config;
+	}
+
+	public function saveColumnConfig(array $order, array $public, array $admin)
+	{
+		$known = $this->getColumnDefinitions();
+		$config = [];
+		foreach (array_merge($order, array_keys($known)) AS $key)
+		{
+			if (!isset($known[$key]) || isset($config[$key]))
+			{
+				continue;
+			}
+			$config[$key] = [
+				'public' => $key === 'username' || (!empty($public[$key]) && !in_array($key, self::ADMIN_ONLY, true)),
+				'admin' => $key === 'username' || !empty($admin[$key]),
+			];
+		}
+		\XF::app()->registry()->set('mlColumns', $config);
+		return $config;
+	}
+
+	/**
 	 * @param string $context 'public' or 'admin'
 	 * @param bool $staff can see IP addresses and countries
 	 *
@@ -44,32 +122,27 @@ class MemberList extends Repository
 	 */
 	public function getVisibleColumns($context, $staff)
 	{
-		if ($context === 'admin')
+		$columns = [];
+		foreach ($this->getColumnConfig() AS $key => $flags)
 		{
-			return ['username', 'email', 'group', 'state', 'joined', 'activity', 'posts', 'reactions', 'ip', 'country'];
-		}
-
-		$options = $this->options();
-		$columns = ['username'];
-		foreach ([
-			'group' => 'mlShowGroup',
-			'joined' => 'mlShowJoined',
-			'activity' => 'mlShowActivity',
-			'posts' => 'mlShowPosts',
-			'reactions' => 'mlShowReactions',
-			'points' => 'mlShowPoints',
-			'location' => 'mlShowLocation',
-		] AS $key => $optionId)
-		{
-			if ($options->offsetExists($optionId) ? $options->$optionId : true)
+			if ($context === 'admin')
 			{
-				$columns[] = $key;
+				if ($flags['admin'] || $key === 'username')
+				{
+					$columns[] = $key;
+				}
+				continue;
 			}
-		}
-		if ($staff)
-		{
-			$columns[] = 'ip';
-			$columns[] = 'country';
+
+			if (!$flags['public'] && $key !== 'username')
+			{
+				continue;
+			}
+			if (in_array($key, self::ADMIN_ONLY, true) || (!$staff && in_array($key, self::STAFF_ONLY, true)))
+			{
+				continue;
+			}
+			$columns[] = $key;
 		}
 		return $columns;
 	}

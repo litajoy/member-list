@@ -118,6 +118,44 @@ class MemberList extends AbstractController
 		return $this->redirect($this->buildLink('member-list'), $message);
 	}
 
+	public function actionColumns()
+	{
+		$repo = $this->getMemberListRepo();
+		$defs = $repo->getColumnDefinitions();
+
+		$columns = [];
+		foreach ($repo->getColumnConfig() AS $key => $flags)
+		{
+			$columns[] = [
+				'key' => $key,
+				'label' => \XF::phrase($defs[$key]['phrase']),
+				'public' => $flags['public'] || $key === 'username',
+				'admin' => $flags['admin'] || $key === 'username',
+				'locked' => $key === 'username',
+				'publicAllowed' => !in_array($key, $repo::ADMIN_ONLY, true),
+				'staffOnly' => in_array($key, $repo::STAFF_ONLY, true),
+			];
+		}
+
+		return $this->view('MemberList:MemberList\Columns', 'ml_admin_columns', [
+			'columns' => $columns,
+		]);
+	}
+
+	public function actionColumnsSave()
+	{
+		$this->assertPostOnly();
+
+		$input = $this->filter([
+			'order' => 'array-str',
+			'public' => 'array-bool',
+			'admin' => 'array-bool',
+		]);
+		$this->getMemberListRepo()->saveColumnConfig($input['order'], $input['public'], $input['admin']);
+
+		return $this->redirect($this->buildLink('member-list/columns'), \XF::phrase('ml_columns_saved'));
+	}
+
 	protected function getListInput()
 	{
 		return $this->filter([

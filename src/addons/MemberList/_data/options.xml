@@ -17,34 +17,6 @@ reactions={{ phrase('ml_col_reactions') }}
 points={{ phrase('ml_col_points') }}</edit_format_params>
     <relation group_id="memberList" display_order="20"/>
   </option>
-  <option option_id="mlShowGroup" edit_format="onoff" data_type="boolean" advanced="0">
-    <default_value>1</default_value>
-    <relation group_id="memberList" display_order="30"/>
-  </option>
-  <option option_id="mlShowJoined" edit_format="onoff" data_type="boolean" advanced="0">
-    <default_value>1</default_value>
-    <relation group_id="memberList" display_order="40"/>
-  </option>
-  <option option_id="mlShowActivity" edit_format="onoff" data_type="boolean" advanced="0">
-    <default_value>1</default_value>
-    <relation group_id="memberList" display_order="50"/>
-  </option>
-  <option option_id="mlShowPosts" edit_format="onoff" data_type="boolean" advanced="0">
-    <default_value>1</default_value>
-    <relation group_id="memberList" display_order="60"/>
-  </option>
-  <option option_id="mlShowReactions" edit_format="onoff" data_type="boolean" advanced="0">
-    <default_value>1</default_value>
-    <relation group_id="memberList" display_order="70"/>
-  </option>
-  <option option_id="mlShowPoints" edit_format="onoff" data_type="boolean" advanced="0">
-    <default_value>1</default_value>
-    <relation group_id="memberList" display_order="80"/>
-  </option>
-  <option option_id="mlShowLocation" edit_format="onoff" data_type="boolean" advanced="0">
-    <default_value>1</default_value>
-    <relation group_id="memberList" display_order="90"/>
-  </option>
   <option option_id="mlCountryLookup" edit_format="onoff" data_type="boolean" advanced="0">
     <default_value>1</default_value>
     <relation group_id="memberList" display_order="200"/>

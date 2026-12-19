@@ -2,6 +2,12 @@
 
 <xf:css src="ml_member_list.less" />
 
+<xf:if is="$xf.visitor.is_admin">
+	<xf:pageaction>
+		<xf:button href="{{ base_url('admin.php?member-list/columns') }}">{{ phrase('ml_columns') }}</xf:button>
+	</xf:pageaction>
+</xf:if>
+
 <div class="block mlList">
 	<div class="block-container">
 		<div class="block-filterBar mlList-letters">

@@ -1,6 +1,7 @@
 <xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
 
 <xf:pageaction>
+	<xf:button href="{{ link('member-list/columns') }}">{{ phrase('ml_columns') }}</xf:button>
 	<xf:button href="{{ link('options/groups', {'group_id': 'memberList'}) }}" icon="config">{{ phrase('ml_settings') }}</xf:button>
 </xf:pageaction>
 

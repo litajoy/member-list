@@ -44,7 +44,10 @@ class Setup extends AbstractSetup
 
 	protected function grantViewPermission()
 	{
-		// Registered members can open the list (guests are asked to log in).
+		// Every group that can view member profiles (registered members, but also admins and
+		// moderators whose main group isn't Registered) can open the list. Guests are asked to log in.
+		$this->applyGlobalPermission('memberList', 'view', 'general', 'viewProfile');
+
 		$this->db()->insertBulk('xf_permission_entry', [[
 			'user_group_id' => 2,
 			'user_id' => 0,
@@ -87,6 +90,37 @@ class Setup extends AbstractSetup
 		$this->app->jobManager()->enqueueUnique('mlCountryLookup', 'MemberList:CountryLookup', [], false);
 	}
 
+	public function upgrade1000270Step1()
+	{
+		// 1.0.1 only gave the permission to the Registered group; admins whose main group is
+		// Administrative didn't get the tab.
+		$this->grantViewPermission();
+		$this->app->jobManager()->enqueueUnique('permissionRebuild', 'XF:PermissionRebuild', [], false);
+	}
+
+	public function upgrade1000270Step2()
+	{
+		// The "Show ... column" options became the Columns page: carry the choices over.
+		$db = $this->db();
+		$old = $db->fetchPairs("SELECT option_id, option_value FROM xf_option WHERE option_id LIKE 'mlShow%'");
+		if (!$old)
+		{
+			return;
+		}
+		$repo = \XF::repository('MemberList:MemberList');
+		$order = [];
+		$public = [];
+		$admin = [];
+		foreach ($repo->getColumnConfig() AS $key => $flags)
+		{
+			$order[] = $key;
+			$optionId = 'mlShow' . ucfirst($key);
+			$public[$key] = isset($old[$optionId]) ? (bool)intval($old[$optionId]) : $flags['public'];
+			$admin[$key] = $flags['admin'];
+		}
+		$repo->saveColumnConfig($order, $public, $admin);
+	}
+
 	public function postUpgrade($previousVersion, array &$stateChanges)
 	{
 		$this->installTranslations();
@@ -104,7 +138,7 @@ class Setup extends AbstractSetup
 		$db = $this->db();
 		$db->delete('xf_permission_entry', 'permission_group_id = ?', 'memberList');
 		$db->delete('xf_permission_entry_content', 'permission_group_id = ?', 'memberList');
-		$db->delete('xf_data_registry', 'data_key = ?', 'mlLastIpId');
+		$db->delete('xf_data_registry', 'data_key IN (\'mlLastIpId\', \'mlColumns\')');
 		$db->delete('xf_phrase', 'addon_id = ? AND language_id > 0', 'MemberList');
 	}
 }
