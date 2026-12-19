@@ -67,7 +67,9 @@
 
 .mlList-table
 {
-	width: 100%;
+	// Only as wide as its columns, centred, whichever columns are switched on.
+	width: auto;
+	margin: 0 auto;
 	border-collapse: collapse;
 
 	th
@@ -105,9 +107,23 @@
 		background: @xf-contentHighlightBg;
 	}
 
+	td,
+	th a
+	{
+		padding-left: @xf-paddingLarge;
+		padding-right: @xf-paddingLarge;
+	}
+
+	// Number columns: centred and only as wide as they need to be.
 	.mlList-cell--num
 	{
-		text-align: right;
+		text-align: center;
+		width: 1%;
+
+		a
+		{
+			text-align: center;
+		}
 	}
 
 	.mlList-cell--joined,

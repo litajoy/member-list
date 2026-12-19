@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates>
-  <template type="admin" title="ml_admin_member_list" version_id="1000570" version_string="1.0.5"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
+  <template type="admin" title="ml_admin_member_list" version_id="1000670" version_string="1.0.6"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
 
 <xf:pageaction>
 	<xf:button href="{{ $xf.options.boardUrl }}/index.php?memberlist/" target="_blank">{{ phrase('ml_open_on_forum') }}</xf:button>
@@ -114,7 +114,7 @@
 		</div>
 		<div class="block-footer block-footer--split">
 			<span class="block-footer-counter">{{ phrase('ml_x_members', {'count': number($total)}) }}
-				&middot; {{ phrase('ml_geo_stats', {'known': number($geoStats.known), 'pending': number($geoStats.pending)}) }}</span>
+				&middot; {{ phrase('ml_geo_stats', {'ips': number($geoStats.with_ip), 'known': number($geoStats.known), 'pending': number($geoStats.pending)}) }}</span>
 			<span class="block-footer-controls">
 				<xf:form action="{{ link('member-list/lookup') }}">
 					<xf:button type="submit" icon="refresh">{{ phrase('ml_update_countries_now') }}</xf:button>
@@ -128,7 +128,7 @@
 		wrapperclass="block-outer block-outer--after" />
 </div>
 ]]></template>
-  <template type="admin" title="ml_admin_settings" version_id="1000570" version_string="1.0.5"><![CDATA[<xf:title>{{ phrase('ml_list_settings') }}</xf:title>
+  <template type="admin" title="ml_admin_settings" version_id="1000670" version_string="1.0.6"><![CDATA[<xf:title>{{ phrase('ml_list_settings') }}</xf:title>
 
 <xf:breadcrumb href="{{ link('member-list') }}">{{ phrase('ml_member_list') }}</xf:breadcrumb>
 
@@ -270,7 +270,7 @@
 	})();
 </xf:js>
 ]]></template>
-  <template type="public" title="ml_member_list" version_id="1000570" version_string="1.0.5"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
+  <template type="public" title="ml_member_list" version_id="1000670" version_string="1.0.6"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
 
 <xf:css src="ml_member_list.less" />
 
@@ -409,7 +409,7 @@
 	})();
 </xf:js>
 ]]></template>
-  <template type="public" title="ml_member_list.less" version_id="1000570" version_string="1.0.5"><![CDATA[.mlList-letters
+  <template type="public" title="ml_member_list.less" version_id="1000670" version_string="1.0.6"><![CDATA[.mlList-letters
 {
 	display: flex;
 	flex-wrap: wrap;
@@ -478,7 +478,9 @@
 
 .mlList-table
 {
-	width: 100%;
+	// Only as wide as its columns, centred, whichever columns are switched on.
+	width: auto;
+	margin: 0 auto;
 	border-collapse: collapse;
 
 	th
@@ -516,9 +518,23 @@
 		background: @xf-contentHighlightBg;
 	}
 
+	td,
+	th a
+	{
+		padding-left: @xf-paddingLarge;
+		padding-right: @xf-paddingLarge;
+	}
+
+	// Number columns: centred and only as wide as they need to be.
 	.mlList-cell--num
 	{
-		text-align: right;
+		text-align: center;
+		width: 1%;
+
+		a
+		{
+			text-align: center;
+		}
 	}
 
 	.mlList-cell--joined,

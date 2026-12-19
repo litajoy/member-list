@@ -112,7 +112,7 @@
 		</div>
 		<div class="block-footer block-footer--split">
 			<span class="block-footer-counter">{{ phrase('ml_x_members', {'count': number($total)}) }}
-				&middot; {{ phrase('ml_geo_stats', {'known': number($geoStats.known), 'pending': number($geoStats.pending)}) }}</span>
+				&middot; {{ phrase('ml_geo_stats', {'ips': number($geoStats.with_ip), 'known': number($geoStats.known), 'pending': number($geoStats.pending)}) }}</span>
 			<span class="block-footer-controls">
 				<xf:form action="{{ link('member-list/lookup') }}">
 					<xf:button type="submit" icon="refresh">{{ phrase('ml_update_countries_now') }}</xf:button>

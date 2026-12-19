@@ -732,9 +732,10 @@ class MemberList extends Repository
 	{
 		return $this->db()->fetchRow("
 			SELECT COUNT(*) AS total,
+				SUM(ip <> '') AS with_ip,
 				SUM(country_code <> '') AS known,
 				SUM(country_code = '' AND ip <> '' AND lookup_date = 0) AS pending
 			FROM xf_ml_user_geo
-		") ?: ['total' => 0, 'known' => 0, 'pending' => 0];
+		") ?: ['total' => 0, 'with_ip' => 0, 'known' => 0, 'pending' => 0];
 	}
 }
