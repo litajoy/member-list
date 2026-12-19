@@ -32,7 +32,6 @@ class MemberList extends Repository
 			'points' => ['phrase' => 'ml_col_points', 'sql' => 'user.trophy_points', 'dir' => 'desc', 'numeric' => true],
 			'location' => ['phrase' => 'ml_col_location', 'sql' => 'profile.location', 'dir' => 'asc', 'numeric' => false, 'emptyLast' => true],
 			'ip' => ['phrase' => 'ml_col_ip', 'sql' => 'geo.ip', 'dir' => 'asc', 'numeric' => false, 'emptyLast' => true],
-			'country' => ['phrase' => 'ml_col_country', 'sql' => 'geo.country_code', 'dir' => 'asc', 'numeric' => false, 'emptyLast' => true],
 		];
 	}
 
@@ -44,7 +43,7 @@ class MemberList extends Repository
 	/**
 	 * Columns shown on the public list only to visitors who can view IP addresses.
 	 */
-	const STAFF_ONLY = ['ip', 'country'];
+	const STAFF_ONLY = ['ip'];
 
 	/**
 	 * Column layout: [key => ['public' => bool, 'admin' => bool]] in display order.
@@ -64,7 +63,6 @@ class MemberList extends Repository
 			'points' => ['public' => true, 'admin' => false],
 			'location' => ['public' => true, 'admin' => false],
 			'ip' => ['public' => true, 'admin' => true],
-			'country' => ['public' => true, 'admin' => true],
 		];
 
 		$saved = \XF::app()->registry()->get('mlColumns');
@@ -116,7 +114,7 @@ class MemberList extends Repository
 
 	/**
 	 * @param string $context 'public' or 'admin'
-	 * @param bool $staff can see IP addresses and countries
+	 * @param bool $staff can see IP addresses
 	 *
 	 * @return string[] column keys in display order
 	 */
@@ -195,12 +193,6 @@ class MemberList extends Repository
 			$perPage = max(10, min(500, intval($this->options()->mlPerPage ?? 50)));
 		}
 
-		$country = strtoupper(strval($input['country'] ?? ''));
-		if (!preg_match('/^[A-Z]{2}$/', $country) && $country !== '-')
-		{
-			$country = '';
-		}
-
 		$state = strval($input['state'] ?? '');
 		if (!in_array($state, ['valid', 'email_confirm', 'email_confirm_edit', 'email_bounce', 'moderated', 'rejected', 'disabled', 'banned'], true))
 		{
@@ -213,7 +205,6 @@ class MemberList extends Repository
 			'letter' => $letter,
 			'q' => trim(strval($input['q'] ?? '')),
 			'group' => intval($input['group'] ?? 0),
-			'country' => in_array('country', $columns, true) ? $country : '',
 			'state' => $state,
 			'per_page' => $perPage,
 			'page' => max(1, intval($input['page'] ?? 1)),
@@ -238,7 +229,7 @@ class MemberList extends Repository
 		{
 			$params['dir'] = $input['dir'];
 		}
-		foreach (['letter', 'q', 'group', 'country', 'state', 'per_page'] AS $key)
+		foreach (['letter', 'q', 'group', 'state', 'per_page'] AS $key)
 		{
 			$value = $input[$key];
 			if ($value !== '' && $value !== 0 && $value !== $defaults[$key])
@@ -309,15 +300,6 @@ class MemberList extends Repository
 			$where[] = "(user.user_group_id = $group OR FIND_IN_SET($group, user.secondary_group_ids))";
 		}
 
-		if ($input['country'] === '-')
-		{
-			$where[] = "(geo.country_code IS NULL OR geo.country_code = '')";
-		}
-		else if ($input['country'] !== '')
-		{
-			$where[] = 'geo.country_code = ' . $db->quote($input['country']);
-		}
-
 		$from = '
 			FROM xf_user AS user
 			LEFT JOIN xf_user_profile AS profile ON (profile.user_id = user.user_id)
@@ -343,7 +325,7 @@ class MemberList extends Repository
 		}
 
 		$found = $db->fetchAllKeyed("
-			SELECT user.user_id, geo.ip, geo.country_code, ug.title AS group_title
+			SELECT user.user_id, geo.ip, ug.title AS group_title
 			$from $whereSql
 			ORDER BY $orderBy
 			LIMIT " . intval($offset) . ', ' . intval($input['per_page'])
@@ -365,7 +347,6 @@ class MemberList extends Repository
 					continue;
 				}
 				$user = $users[$userId];
-				$code = strval($info['country_code'] ?? '');
 
 				$activity = ($bypassPrivacy || $user->visible) ? intval($user->last_activity) : 0;
 				$rows[] = [
@@ -376,11 +357,6 @@ class MemberList extends Repository
 					'group' => strval($info['group_title'] ?? ''),
 					'activity' => ($bypassPrivacy || $user->visible) ? intval($user->last_activity) : 0,
 					'ip' => !empty($info['ip']) ? \XF\Util\Ip::convertIpBinaryToString($info['ip']) : '',
-					'country' => $code ? [
-						'code' => $code,
-						'flag' => $this->getFlagEmoji($code),
-						'name' => $this->getCountryName($code, $language),
-					] : null,
 					'banned' => (bool)$user->is_banned,
 					'state' => \XF::phrase('ml_state_' . ($user->is_banned ? 'banned' : $user->user_state)),
 				];
@@ -458,68 +434,11 @@ class MemberList extends Repository
 		return $this->db()->fetchPairs('SELECT user_group_id, title FROM xf_user_group ORDER BY title');
 	}
 
-	/**
-	 * Countries that occur, with member counts, for the filter.
-	 */
-	public function getCountryChoices()
-	{
-		$language = \XF::language();
-		$choices = [];
-		foreach ($this->db()->fetchPairs("
-			SELECT country_code, COUNT(*) FROM xf_ml_user_geo
-			WHERE country_code <> '' GROUP BY country_code
-		") AS $code => $count)
-		{
-			$choices[$code] = $this->getFlagEmoji($code) . ' ' . $this->getCountryName($code, $language)
-				. ' (' . $language->numberFormat($count) . ')';
-		}
-		asort($choices);
-		return $choices;
-	}
-
-	public function getFlagEmoji($code)
-	{
-		$code = strtoupper($code);
-		if (!preg_match('/^[A-Z]{2}$/', $code))
-		{
-			return '';
-		}
-		$flag = '';
-		foreach (str_split($code) AS $char)
-		{
-			$flag .= mb_chr(0x1F1E6 + ord($char) - 65, 'UTF-8');
-		}
-		return $flag;
-	}
-
-	public function getCountryName($code, $language = null)
-	{
-		static $cache = [];
-		$language = $language ?: \XF::language();
-		$locale = str_replace('-', '_', method_exists($language, 'getLanguageCode') ? strval($language->getLanguageCode()) : 'en');
-		$key = $locale . $code;
-		if (isset($cache[$key]))
-		{
-			return $cache[$key];
-		}
-
-		$name = $code;
-		if (class_exists('Locale'))
-		{
-			$display = \Locale::getDisplayRegion('und_' . $code, $locale ?: 'en');
-			if ($display && $display !== $code)
-			{
-				$name = $display;
-			}
-		}
-		return $cache[$key] = $name;
-	}
-
-	// ############################ IP AND COUNTRY ############################
+	// ############################### IP ADDRESSES ###############################
 
 	/**
 	 * Copies each member's most recent IP address from XenForo's IP log. Only rows logged since the
-	 * last run are read, in chunks. A new IP clears a looked-up country so it is looked up again.
+	 * last run are read, in chunks.
 	 *
 	 * @return int members whose IP was updated
 	 */
@@ -551,7 +470,7 @@ class MemberList extends Repository
 			if ($latest)
 			{
 				$existing = $db->fetchAllKeyed('
-					SELECT user_id, ip, country_source FROM xf_ml_user_geo
+					SELECT user_id, ip FROM xf_ml_user_geo
 					WHERE user_id IN (' . $db->quote(array_keys($latest)) . ')
 				', 'user_id');
 
@@ -566,13 +485,7 @@ class MemberList extends Repository
 					}
 					else if ($old['ip'] !== $row['ip'])
 					{
-						$update = ['ip' => $row['ip'], 'ip_date' => $row['log_date'], 'lookup_date' => 0];
-						if ($old['country_source'] !== 'cf')
-						{
-							$update['country_code'] = '';
-							$update['country_source'] = '';
-						}
-						$db->update('xf_ml_user_geo', $update, 'user_id = ?', $userId);
+						$db->update('xf_ml_user_geo', ['ip' => $row['ip'], 'ip_date' => $row['log_date']], 'user_id = ?', $userId);
 					}
 					else
 					{
@@ -595,147 +508,11 @@ class MemberList extends Repository
 		return $updated;
 	}
 
-	/**
-	 * @return string[] IP addresses (as text) whose country is not known yet
-	 */
-	public function getIpsToLookUp($limit)
-	{
-		$binary = $this->db()->fetchAllColumn("
-			SELECT DISTINCT ip FROM xf_ml_user_geo
-			WHERE ip <> '' AND country_code = '' AND lookup_date < ?
-			LIMIT " . intval($limit)
-		, \XF::$time - 30 * 86400);
-
-		$ips = [];
-		foreach ($binary AS $bin)
-		{
-			$ip = \XF\Util\Ip::convertIpBinaryToString($bin);
-			if ($ip)
-			{
-				$ips[$ip] = $bin;
-			}
-		}
-		return $ips;
-	}
-
-	/**
-	 * Looks up countries with the free ip-api.com batch service (up to 100 IPs per request,
-	 * 15 requests a minute). If that can't be reached (some hosts block plain HTTP), falls back to
-	 * the HTTPS service api.country.is, one address at a time. Failed or private addresses are
-	 * retried after 30 days.
-	 *
-	 * @param array $ips [ip text => ip binary]
-	 *
-	 * @return array ['done' => int, 'found' => int, 'wait' => null | seconds to wait | -1 when unreachable, 'error' => string]
-	 */
-	public function lookUpCountries(array $ips)
-	{
-		$found = [];
-		$wait = null;
-		$error = '';
-		$client = \XF::app()->http()->client();
-
-		try
-		{
-			$response = $client->post('http://ip-api.com/batch?fields=status,countryCode,query', [
-				'json' => array_keys($ips),
-				'timeout' => 15,
-				'http_errors' => false,
-			]);
-
-			$status = $response->getStatusCode();
-			$ttl = intval($response->getHeaderLine('X-Ttl'));
-			if ($status == 429)
-			{
-				return ['done' => 0, 'found' => 0, 'wait' => max(5, $ttl), 'error' => ''];
-			}
-			$results = $status == 200 ? json_decode(strval($response->getBody()), true) : null;
-			if (!is_array($results))
-			{
-				throw new \RuntimeException("ip-api.com answered HTTP $status");
-			}
-			foreach ($results AS $result)
-			{
-				if (!empty($result['query']) && ($result['status'] ?? '') === 'success'
-					&& preg_match('/^[A-Z]{2}$/', strval($result['countryCode'] ?? '')))
-				{
-					$found[$result['query']] = $result['countryCode'];
-				}
-			}
-			$remaining = $response->getHeaderLine('X-Rl');
-			if ($remaining !== '' && intval($remaining) <= 0)
-			{
-				$wait = max(1, $ttl);
-			}
-		}
-		catch (\Exception $e)
-		{
-			$error = 'ip-api.com: ' . $e->getMessage();
-
-			// Fallback: HTTPS, one address per request, so only a slice per run.
-			$ips = array_slice($ips, 0, 25, true);
-			$fallbackOk = false;
-			$checked = [];
-			foreach ($ips AS $ip => $bin)
-			{
-				try
-				{
-					$response = $client->get('https://api.country.is/' . $ip, [
-						'timeout' => 10,
-						'http_errors' => false,
-					]);
-					$status = $response->getStatusCode();
-					if ($status == 429)
-					{
-						break;
-					}
-					$fallbackOk = true;
-					$checked[$ip] = $bin;
-					$data = $status == 200 ? json_decode(strval($response->getBody()), true) : null;
-					if (is_array($data) && preg_match('/^[A-Z]{2}$/', strval($data['country'] ?? '')))
-					{
-						$found[$ip] = $data['country'];
-					}
-				}
-				catch (\Exception $e2)
-				{
-					$error .= '; api.country.is: ' . $e2->getMessage();
-					break;
-				}
-			}
-
-			if (!$fallbackOk)
-			{
-				\XF::logError('Member List country lookup failed. ' . $error);
-				return ['done' => 0, 'found' => 0, 'wait' => -1, 'error' => $error];
-			}
-			$wait = null;
-			$ips = $checked;
-		}
-
-		$db = $this->db();
-		$db->beginTransaction();
-		foreach ($ips AS $ip => $bin)
-		{
-			$db->query("
-				UPDATE xf_ml_user_geo
-				SET country_code = ?, country_source = ?, lookup_date = ?
-				WHERE ip = ? AND country_source <> 'cf'
-			", [$found[$ip] ?? '', isset($found[$ip]) ? 'lookup' : '', \XF::$time, $bin]);
-		}
-		$db->commit();
-
-		return ['done' => count($ips), 'found' => count($found), 'wait' => $wait, 'error' => ''];
-	}
-
 	public function getGeoStats()
 	{
 		return $this->db()->fetchRow("
-			SELECT COUNT(*) AS total,
-				SUM(ip <> '') AS with_ip,
-				SUM(country_code <> '') AS known,
-				SUM(country_code = '' AND ip <> '' AND lookup_date = 0) AS pending
+			SELECT COUNT(*) AS total, SUM(ip <> '') AS with_ip
 			FROM xf_ml_user_geo
-		") ?: ['total' => 0, 'with_ip' => 0, 'known' => 0, 'pending' => 0];
+		") ?: ['total' => 0, 'with_ip' => 0];
 	}
 }

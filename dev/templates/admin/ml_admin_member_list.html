@@ -47,11 +47,6 @@
 					<xf:option value="disabled">{{ phrase('ml_state_disabled') }}</xf:option>
 					<xf:option value="banned">{{ phrase('ml_state_banned') }}</xf:option>
 				</xf:select>
-				<xf:select name="country" value="{$input.country}">
-					<xf:option value="">{{ phrase('ml_all_countries') }}</xf:option>
-					<xf:option value="-">{{ phrase('ml_country_unknown') }}</xf:option>
-					<xf:options source="$countries" />
-				</xf:select>
 				<xf:select name="per_page" value="{$perPage}">
 					<xf:options source="$perPageChoices" />
 				</xf:select>
@@ -97,8 +92,6 @@
 											{$row.user.Profile.location}
 										<xf:elseif is="$col.key == 'ip'" />
 											<xf:if is="$row.ip"><a href="{{ link('users/ip-users', null, {'ip': $row.ip}) }}">{$row.ip}</a><xf:else /><span class="mlAdmin-muted">&ndash;</span></xf:if>
-										<xf:elseif is="$col.key == 'country'" />
-											<xf:if is="$row.country"><span class="mlAdmin-nowrap" title="{$row.country.code}">{$row.country.flag} {$row.country.name}</span><xf:else /><span class="mlAdmin-muted">&ndash;</span></xf:if>
 										</xf:if>
 									</td>
 								</xf:foreach>
@@ -112,10 +105,10 @@
 		</div>
 		<div class="block-footer block-footer--split">
 			<span class="block-footer-counter">{{ phrase('ml_x_members', {'count': number($total)}) }}
-				&middot; {{ phrase('ml_geo_stats', {'ips': number($geoStats.with_ip), 'known': number($geoStats.known), 'pending': number($geoStats.pending)}) }}</span>
+				&middot; {{ phrase('ml_geo_stats', {'ips': number($geoStats.with_ip)}) }}</span>
 			<span class="block-footer-controls">
 				<xf:form action="{{ link('member-list/lookup') }}">
-					<xf:button type="submit" icon="refresh">{{ phrase('ml_update_countries_now') }}</xf:button>
+					<xf:button type="submit" icon="refresh">{{ phrase('ml_update_ips_now') }}</xf:button>
 				</xf:form>
 			</span>
 		</div>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates>
-  <template type="admin" title="ml_admin_member_list" version_id="1000770" version_string="1.0.7"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
+  <template type="admin" title="ml_admin_member_list" version_id="1000870" version_string="1.0.8"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
 
 <xf:pageaction>
 	<xf:button href="{{ $xf.options.boardUrl }}/index.php?memberlist/" target="_blank">{{ phrase('ml_open_on_forum') }}</xf:button>
@@ -49,11 +49,6 @@
 					<xf:option value="disabled">{{ phrase('ml_state_disabled') }}</xf:option>
 					<xf:option value="banned">{{ phrase('ml_state_banned') }}</xf:option>
 				</xf:select>
-				<xf:select name="country" value="{$input.country}">
-					<xf:option value="">{{ phrase('ml_all_countries') }}</xf:option>
-					<xf:option value="-">{{ phrase('ml_country_unknown') }}</xf:option>
-					<xf:options source="$countries" />
-				</xf:select>
 				<xf:select name="per_page" value="{$perPage}">
 					<xf:options source="$perPageChoices" />
 				</xf:select>
@@ -99,8 +94,6 @@
 											{$row.user.Profile.location}
 										<xf:elseif is="$col.key == 'ip'" />
 											<xf:if is="$row.ip"><a href="{{ link('users/ip-users', null, {'ip': $row.ip}) }}">{$row.ip}</a><xf:else /><span class="mlAdmin-muted">&ndash;</span></xf:if>
-										<xf:elseif is="$col.key == 'country'" />
-											<xf:if is="$row.country"><span class="mlAdmin-nowrap" title="{$row.country.code}">{$row.country.flag} {$row.country.name}</span><xf:else /><span class="mlAdmin-muted">&ndash;</span></xf:if>
 										</xf:if>
 									</td>
 								</xf:foreach>
@@ -114,10 +107,10 @@
 		</div>
 		<div class="block-footer block-footer--split">
 			<span class="block-footer-counter">{{ phrase('ml_x_members', {'count': number($total)}) }}
-				&middot; {{ phrase('ml_geo_stats', {'ips': number($geoStats.with_ip), 'known': number($geoStats.known), 'pending': number($geoStats.pending)}) }}</span>
+				&middot; {{ phrase('ml_geo_stats', {'ips': number($geoStats.with_ip)}) }}</span>
 			<span class="block-footer-controls">
 				<xf:form action="{{ link('member-list/lookup') }}">
-					<xf:button type="submit" icon="refresh">{{ phrase('ml_update_countries_now') }}</xf:button>
+					<xf:button type="submit" icon="refresh">{{ phrase('ml_update_ips_now') }}</xf:button>
 				</xf:form>
 			</span>
 		</div>
@@ -128,7 +121,7 @@
 		wrapperclass="block-outer block-outer--after" />
 </div>
 ]]></template>
-  <template type="admin" title="ml_admin_settings" version_id="1000770" version_string="1.0.7"><![CDATA[<xf:title>{{ phrase('ml_list_settings') }}</xf:title>
+  <template type="admin" title="ml_admin_settings" version_id="1000870" version_string="1.0.8"><![CDATA[<xf:title>{{ phrase('ml_list_settings') }}</xf:title>
 
 <xf:breadcrumb href="{{ link('member-list') }}">{{ phrase('ml_member_list') }}</xf:breadcrumb>
 
@@ -221,12 +214,7 @@
 						</xf:foreach>
 					</select>
 				</label>
-				<label class="mlSet-field">
-					<input type="checkbox" name="country_lookup" value="1" {{ $countryLookup ? 'checked' : '' }} />
-					{{ phrase('option.mlCountryLookup') }}
-				</label>
 			</div>
-			<div class="block-row mlSet-hint">{{ phrase('ml_country_lookup_short') }}</div>
 		</div>
 	</div>
 </xf:form>
@@ -270,7 +258,7 @@
 	})();
 </xf:js>
 ]]></template>
-  <template type="public" title="ml_member_list" version_id="1000770" version_string="1.0.7"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
+  <template type="public" title="ml_member_list" version_id="1000870" version_string="1.0.8"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
 
 <xf:css src="ml_member_list.less" />
 
@@ -342,8 +330,6 @@
 												<xf:if is="$row.user.Profile.location">{$row.user.Profile.location}<xf:else /><span class="mlList-muted">&ndash;</span></xf:if>
 											<xf:elseif is="$col.key == 'ip'" />
 												<xf:if is="$row.ip"><span class="mlList-ip">{$row.ip}</span><xf:else /><span class="mlList-muted">&ndash;</span></xf:if>
-											<xf:elseif is="$col.key == 'country'" />
-												<xf:if is="$row.country"><span title="{$row.country.code}">{$row.country.flag} {$row.country.name}</span><xf:else /><span class="mlList-muted">&ndash;</span></xf:if>
 											</xf:if>
 										</td>
 									</xf:foreach>
@@ -391,7 +377,7 @@
 	})();
 </xf:js>
 ]]></template>
-  <template type="public" title="ml_member_list.less" version_id="1000770" version_string="1.0.7"><![CDATA[.mlList-letters
+  <template type="public" title="ml_member_list.less" version_id="1000870" version_string="1.0.8"><![CDATA[.mlList-letters
 {
 	display: flex;
 	flex-wrap: wrap;

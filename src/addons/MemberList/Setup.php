@@ -21,7 +21,7 @@ class Setup extends AbstractSetup
 		$sm = $this->schemaManager();
 		if (!$sm->tableExists('xf_ml_user_geo'))
 		{
-			// Last known IP address and country of each member.
+			// Last known IP address of each member. (The country columns are no longer used.)
 			$sm->createTable('xf_ml_user_geo', function (Create $table)
 			{
 				$table->addColumn('user_id', 'int')->unsigned()->primaryKey();
@@ -62,7 +62,7 @@ class Setup extends AbstractSetup
 	{
 		$this->app->jobManager()->enqueueUnique('permissionRebuild', 'XF:PermissionRebuild', [], false);
 		$this->installTranslations();
-		// Fill in last IP addresses and countries in the background.
+		// Fill in last IP addresses in the background.
 		$this->app->jobManager()->enqueueUnique('mlCountryLookup', 'MemberList:CountryLookup', [], false);
 	}
 

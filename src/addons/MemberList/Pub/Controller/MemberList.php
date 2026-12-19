@@ -52,12 +52,11 @@ class MemberList extends AbstractController
 			'letters' => $repo->getLetterLinks($input, $columns, 'memberlist'),
 			'linkParams' => $repo->getLinkParams($input, $columns),
 			'groups' => $repo->getUserGroupTitles(),
-			'countries' => $staff ? $repo->getCountryChoices() : [],
 			'perPageChoices' => array_combine($repo::PER_PAGE_CHOICES, $repo::PER_PAGE_CHOICES),
 			'staff' => $staff,
 			// The name search stays hidden behind the Search button unless a search is in use.
 			'searchOpen' => ($input['q'] !== ''),
-			'filtered' => ($input['q'] !== '' || $input['group'] || $input['country'] !== '' || $input['letter'] !== ''),
+			'filtered' => ($input['q'] !== '' || $input['group'] || $input['letter'] !== ''),
 		]);
 	}
 
@@ -81,7 +80,6 @@ class MemberList extends AbstractController
 			'letter' => 'str',
 			'q' => 'str',
 			'group' => 'uint',
-			'country' => 'str',
 			'per_page' => 'uint',
 			'page' => 'uint',
 		]);

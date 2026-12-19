@@ -70,8 +70,6 @@
 												<xf:if is="$row.user.Profile.location">{$row.user.Profile.location}<xf:else /><span class="mlList-muted">&ndash;</span></xf:if>
 											<xf:elseif is="$col.key == 'ip'" />
 												<xf:if is="$row.ip"><span class="mlList-ip">{$row.ip}</span><xf:else /><span class="mlList-muted">&ndash;</span></xf:if>
-											<xf:elseif is="$col.key == 'country'" />
-												<xf:if is="$row.country"><span title="{$row.country.code}">{$row.country.flag} {$row.country.name}</span><xf:else /><span class="mlList-muted">&ndash;</span></xf:if>
 											</xf:if>
 										</td>
 									</xf:foreach>

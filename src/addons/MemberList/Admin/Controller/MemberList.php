@@ -44,10 +44,8 @@ class MemberList extends AbstractController
 			'letters' => $repo->getLetterLinks($input, $columns, 'admin:member-list'),
 			'linkParams' => $repo->getLinkParams($input, $columns),
 			'groups' => $repo->getUserGroupTitles(),
-			'countries' => $repo->getCountryChoices(),
 			'perPageChoices' => array_combine($repo::PER_PAGE_CHOICES, $repo::PER_PAGE_CHOICES),
 			'geoStats' => $repo->getGeoStats(),
-			'lookupEnabled' => (bool)$this->options()->mlCountryLookup,
 		]);
 	}
 
@@ -61,61 +59,19 @@ class MemberList extends AbstractController
 	}
 
 	/**
-	 * "Update IPs and countries now": does a first round right away and reports what happened,
-	 * then leaves the rest to the background job.
+	 * "Update IP addresses now".
 	 */
 	public function actionLookup()
 	{
 		$this->assertPostOnly();
 
-		$repo = $this->getMemberListRepo();
-		$start = microtime(true);
-
-		$ips = $repo->syncLastIps(15);
-		$done = 0;
-		$found = 0;
-		$error = '';
-
-		if (!$this->options()->mlCountryLookup)
-		{
-			$error = \XF::phrase('ml_lookup_disabled');
-		}
-		else
-		{
-			while (microtime(true) - $start < 20)
-			{
-				$batch = $repo->getIpsToLookUp(100);
-				if (!$batch)
-				{
-					break;
-				}
-				$result = $repo->lookUpCountries($batch);
-				$done += $result['done'];
-				$found += $result['found'];
-				if ($result['error'])
-				{
-					$error = $result['error'];
-				}
-				if ($result['wait'] !== null)
-				{
-					break;
-				}
-			}
-		}
-
+		$updated = $this->getMemberListRepo()->syncLastIps(20);
+		// Anything left over continues in the background.
 		$this->app->jobManager()->enqueueUnique('mlCountryLookup', 'MemberList:CountryLookup', [], false);
 
-		$message = \XF::phrase('ml_lookup_result', [
-			'ips' => \XF::language()->numberFormat($ips),
-			'done' => \XF::language()->numberFormat($done),
-			'found' => \XF::language()->numberFormat($found),
-		]);
-		if ($error !== '' && !$found)
-		{
-			return $this->error($message . ' ' . \XF::phrase('ml_lookup_error', ['error' => $error]));
-		}
-
-		return $this->redirect($this->buildLink('member-list'), $message);
+		return $this->redirect($this->buildLink('member-list'), \XF::phrase('ml_ips_updated', [
+			'count' => \XF::language()->numberFormat($updated),
+		]));
 	}
 
 	/**
@@ -152,7 +108,6 @@ class MemberList extends AbstractController
 			'sortChoices' => $sortChoices,
 			'perPage' => intval($options->mlPerPage ?? 50),
 			'defaultSort' => strval($options->mlDefaultSort ?? 'username'),
-			'countryLookup' => (bool)($options->mlCountryLookup ?? true),
 		]);
 	}
 
@@ -171,7 +126,6 @@ class MemberList extends AbstractController
 			'admin' => 'array-bool',
 			'per_page' => 'uint',
 			'default_sort' => 'str',
-			'country_lookup' => 'bool',
 			'exit' => 'bool',
 		]);
 
@@ -182,7 +136,6 @@ class MemberList extends AbstractController
 		$this->repository('XF:Option')->updateOptions([
 			'mlPerPage' => max(10, min(500, $input['per_page'] ?: 50)),
 			'mlDefaultSort' => isset($defs[$input['default_sort']]) ? $input['default_sort'] : 'username',
-			'mlCountryLookup' => $input['country_lookup'] ? 1 : 0,
 		]);
 
 		return $this->redirect(
@@ -199,7 +152,6 @@ class MemberList extends AbstractController
 			'letter' => 'str',
 			'q' => 'str',
 			'group' => 'uint',
-			'country' => 'str',
 			'state' => 'str',
 			'per_page' => 'uint',
 			'page' => 'uint',
