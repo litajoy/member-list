@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates>
-  <template type="admin" title="ml_admin_member_list" version_id="1000670" version_string="1.0.6"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
+  <template type="admin" title="ml_admin_member_list" version_id="1000770" version_string="1.0.7"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
 
 <xf:pageaction>
 	<xf:button href="{{ $xf.options.boardUrl }}/index.php?memberlist/" target="_blank">{{ phrase('ml_open_on_forum') }}</xf:button>
@@ -128,7 +128,7 @@
 		wrapperclass="block-outer block-outer--after" />
 </div>
 ]]></template>
-  <template type="admin" title="ml_admin_settings" version_id="1000670" version_string="1.0.6"><![CDATA[<xf:title>{{ phrase('ml_list_settings') }}</xf:title>
+  <template type="admin" title="ml_admin_settings" version_id="1000770" version_string="1.0.7"><![CDATA[<xf:title>{{ phrase('ml_list_settings') }}</xf:title>
 
 <xf:breadcrumb href="{{ link('member-list') }}">{{ phrase('ml_member_list') }}</xf:breadcrumb>
 
@@ -270,7 +270,7 @@
 	})();
 </xf:js>
 ]]></template>
-  <template type="public" title="ml_member_list" version_id="1000670" version_string="1.0.6"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
+  <template type="public" title="ml_member_list" version_id="1000770" version_string="1.0.7"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
 
 <xf:css src="ml_member_list.less" />
 
@@ -289,26 +289,8 @@
 		<xf:form action="{{ link('memberlist/filter') }}" class="mlList-filters block-row block-row--separated js-mlFilters {{ $searchOpen ? 'is-open' : '' }}">
 			<input type="hidden" name="sort" value="{$input.sort}" />
 			<input type="hidden" name="dir" value="{$input.dir}" />
-			<input type="hidden" name="letter" value="{$input.letter}" />
 			<div class="inputGroup inputGroup--auto mlList-filterGroup">
 				<xf:textbox name="q" value="{$input.q}" placeholder="{{ phrase('ml_find_member') }}" class="mlList-search" />
-				<span class="inputGroup-splitter"></span>
-				<xf:select name="group" value="{$input.group}" class="mlList-select">
-					<xf:option value="0">{{ phrase('ml_all_groups') }}</xf:option>
-					<xf:options source="$groups" />
-				</xf:select>
-				<xf:if is="$staff">
-					<span class="inputGroup-splitter"></span>
-					<xf:select name="country" value="{$input.country}" class="mlList-select">
-						<xf:option value="">{{ phrase('ml_all_countries') }}</xf:option>
-						<xf:option value="-">{{ phrase('ml_country_unknown') }}</xf:option>
-						<xf:options source="$countries" />
-					</xf:select>
-				</xf:if>
-				<span class="inputGroup-splitter"></span>
-				<xf:select name="per_page" value="{$perPage}" class="mlList-select mlList-select--small">
-					<xf:options source="$perPageChoices" />
-				</xf:select>
 				<span class="inputGroup-splitter"></span>
 				<xf:button type="submit" class="button--primary">{{ phrase('ml_show') }}</xf:button>
 				<xf:if is="$filtered">
@@ -409,7 +391,7 @@
 	})();
 </xf:js>
 ]]></template>
-  <template type="public" title="ml_member_list.less" version_id="1000670" version_string="1.0.6"><![CDATA[.mlList-letters
+  <template type="public" title="ml_member_list.less" version_id="1000770" version_string="1.0.7"><![CDATA[.mlList-letters
 {
 	display: flex;
 	flex-wrap: wrap;

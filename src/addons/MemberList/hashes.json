@@ -3,7 +3,7 @@
     "src/addons/MemberList/Cron/Country.php": "1398a2543111f1b58ae4d9cfb43dd0b9",
     "src/addons/MemberList/Job/CountryLookup.php": "0e7bfb2e1927ccd5379200d0dea5f6cc",
     "src/addons/MemberList/Listener.php": "f052c74b920b978fee5ac3deab60df55",
-    "src/addons/MemberList/Pub/Controller/MemberList.php": "287474f4d98001b99f04c7a9b743a1f6",
+    "src/addons/MemberList/Pub/Controller/MemberList.php": "c1ae42a2a206ee97a9beda37272b8b02",
     "src/addons/MemberList/Repository/MemberList.php": "0c802820447d0204c471621f0b396dbf",
     "src/addons/MemberList/Setup.php": "ed127396a0da5a8d0bbb645c50a88703",
     "src/addons/MemberList/Translations/Installer.php": "0184a8d2ff4df7ae93da58a5a158ebd6",
@@ -17,8 +17,8 @@
     "src/addons/MemberList/_data/options.xml": "095e40c744e0c63ea5d01a3a2b349bab",
     "src/addons/MemberList/_data/permission_interface_groups.xml": "30be37f054b1f779ff75c32569bef38e",
     "src/addons/MemberList/_data/permissions.xml": "1a5ac6525b7bd761829d65c2e3330913",
-    "src/addons/MemberList/_data/phrases.xml": "aa6ba95b56dfacd7f5de507b5bb5ae83",
+    "src/addons/MemberList/_data/phrases.xml": "a496fe4c20198be7b1373ed62d810292",
     "src/addons/MemberList/_data/routes.xml": "e4f17616cd1219abd6b4a0736924b728",
-    "src/addons/MemberList/_data/templates.xml": "d3e8963bdacfd0958686e5e91e2542de",
-    "src/addons/MemberList/addon.json": "0440ae21f139e2ba939f5618e307878c"
+    "src/addons/MemberList/_data/templates.xml": "6e7f1bc58cef5967e53e464dc75581c5",
+    "src/addons/MemberList/addon.json": "6c670daf7bc3e460e8778a00619f807e"
 }

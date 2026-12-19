@@ -17,26 +17,8 @@
 		<xf:form action="{{ link('memberlist/filter') }}" class="mlList-filters block-row block-row--separated js-mlFilters {{ $searchOpen ? 'is-open' : '' }}">
 			<input type="hidden" name="sort" value="{$input.sort}" />
 			<input type="hidden" name="dir" value="{$input.dir}" />
-			<input type="hidden" name="letter" value="{$input.letter}" />
 			<div class="inputGroup inputGroup--auto mlList-filterGroup">
 				<xf:textbox name="q" value="{$input.q}" placeholder="{{ phrase('ml_find_member') }}" class="mlList-search" />
-				<span class="inputGroup-splitter"></span>
-				<xf:select name="group" value="{$input.group}" class="mlList-select">
-					<xf:option value="0">{{ phrase('ml_all_groups') }}</xf:option>
-					<xf:options source="$groups" />
-				</xf:select>
-				<xf:if is="$staff">
-					<span class="inputGroup-splitter"></span>
-					<xf:select name="country" value="{$input.country}" class="mlList-select">
-						<xf:option value="">{{ phrase('ml_all_countries') }}</xf:option>
-						<xf:option value="-">{{ phrase('ml_country_unknown') }}</xf:option>
-						<xf:options source="$countries" />
-					</xf:select>
-				</xf:if>
-				<span class="inputGroup-splitter"></span>
-				<xf:select name="per_page" value="{$perPage}" class="mlList-select mlList-select--small">
-					<xf:options source="$perPageChoices" />
-				</xf:select>
 				<span class="inputGroup-splitter"></span>
 				<xf:button type="submit" class="button--primary">{{ phrase('ml_show') }}</xf:button>
 				<xf:if is="$filtered">
