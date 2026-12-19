@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<phrases>
+  <phrase title="admin_navigation.memberList" version_id="1000070" version_string="1.0.0"><![CDATA[Member list]]></phrase>
+  <phrase title="admin_permission.memberList" version_id="1000070" version_string="1.0.0"><![CDATA[Use member list]]></phrase>
+  <phrase title="cron_entry.mlCountryLookup" version_id="1000070" version_string="1.0.0"><![CDATA[Member list: update last IP addresses and countries]]></phrase>
+  <phrase title="ml_all" version_id="1000070" version_string="1.0.0"><![CDATA[All]]></phrase>
+  <phrase title="ml_all_countries" version_id="1000070" version_string="1.0.0"><![CDATA[All countries]]></phrase>
+  <phrase title="ml_all_groups" version_id="1000070" version_string="1.0.0"><![CDATA[All groups]]></phrase>
+  <phrase title="ml_any_state" version_id="1000070" version_string="1.0.0"><![CDATA[Any state]]></phrase>
+  <phrase title="ml_col_activity" version_id="1000070" version_string="1.0.0"><![CDATA[Last activity]]></phrase>
+  <phrase title="ml_col_country" version_id="1000070" version_string="1.0.0"><![CDATA[Country]]></phrase>
+  <phrase title="ml_col_email" version_id="1000070" version_string="1.0.0"><![CDATA[Email]]></phrase>
+  <phrase title="ml_col_group" version_id="1000070" version_string="1.0.0"><![CDATA[Group]]></phrase>
+  <phrase title="ml_col_ip" version_id="1000070" version_string="1.0.0"><![CDATA[Last IP]]></phrase>
+  <phrase title="ml_col_joined" version_id="1000070" version_string="1.0.0"><![CDATA[Joined]]></phrase>
+  <phrase title="ml_col_location" version_id="1000070" version_string="1.0.0"><![CDATA[Location]]></phrase>
+  <phrase title="ml_col_points" version_id="1000070" version_string="1.0.0"><![CDATA[Points]]></phrase>
+  <phrase title="ml_col_posts" version_id="1000070" version_string="1.0.0"><![CDATA[Messages]]></phrase>
+  <phrase title="ml_col_reactions" version_id="1000070" version_string="1.0.0"><![CDATA[Reactions]]></phrase>
+  <phrase title="ml_col_state" version_id="1000070" version_string="1.0.0"><![CDATA[State]]></phrase>
+  <phrase title="ml_col_username" version_id="1000070" version_string="1.0.0"><![CDATA[Member]]></phrase>
+  <phrase title="ml_country_unknown" version_id="1000070" version_string="1.0.0"><![CDATA[Country unknown]]></phrase>
+  <phrase title="ml_find_member" version_id="1000070" version_string="1.0.0"><![CDATA[Find member…]]></phrase>
+  <phrase title="ml_geo_stats" version_id="1000070" version_string="1.0.0"><![CDATA[Countries known: {known}, waiting for lookup: {pending}]]></phrase>
+  <phrase title="ml_looking_up_countries" version_id="1000070" version_string="1.0.0"><![CDATA[Looking up member countries]]></phrase>
+  <phrase title="ml_lookup_started" version_id="1000070" version_string="1.0.0"><![CDATA[IP addresses and countries are being updated in the background.]]></phrase>
+  <phrase title="ml_member_list" version_id="1000070" version_string="1.0.0"><![CDATA[Member list]]></phrase>
+  <phrase title="ml_no_members_found" version_id="1000070" version_string="1.0.0"><![CDATA[No members found.]]></phrase>
+  <phrase title="ml_reset" version_id="1000070" version_string="1.0.0"><![CDATA[Reset]]></phrase>
+  <phrase title="ml_settings" version_id="1000070" version_string="1.0.0"><![CDATA[Settings]]></phrase>
+  <phrase title="ml_show" version_id="1000070" version_string="1.0.0"><![CDATA[Show]]></phrase>
+  <phrase title="ml_state_banned" version_id="1000070" version_string="1.0.0"><![CDATA[Banned]]></phrase>
+  <phrase title="ml_state_disabled" version_id="1000070" version_string="1.0.0"><![CDATA[Disabled]]></phrase>
+  <phrase title="ml_state_email_bounce" version_id="1000070" version_string="1.0.0"><![CDATA[Email invalid (bounced)]]></phrase>
+  <phrase title="ml_state_email_confirm" version_id="1000070" version_string="1.0.0"><![CDATA[Awaiting email confirmation]]></phrase>
+  <phrase title="ml_state_email_confirm_edit" version_id="1000070" version_string="1.0.0"><![CDATA[Awaiting email confirmation (changed)]]></phrase>
+  <phrase title="ml_state_moderated" version_id="1000070" version_string="1.0.0"><![CDATA[Awaiting approval]]></phrase>
+  <phrase title="ml_state_rejected" version_id="1000070" version_string="1.0.0"><![CDATA[Rejected]]></phrase>
+  <phrase title="ml_state_valid" version_id="1000070" version_string="1.0.0"><![CDATA[Valid]]></phrase>
+  <phrase title="ml_update_countries_now" version_id="1000070" version_string="1.0.0"><![CDATA[Update IPs and countries now]]></phrase>
+  <phrase title="ml_viewing_member_list" version_id="1000070" version_string="1.0.0"><![CDATA[Viewing member list]]></phrase>
+  <phrase title="ml_x_members" version_id="1000070" version_string="1.0.0"><![CDATA[Members: {count}]]></phrase>
+  <phrase title="nav.mlMemberList" version_id="1000070" version_string="1.0.0"><![CDATA[Member list]]></phrase>
+  <phrase title="option.mlCountryLookup" version_id="1000070" version_string="1.0.0"><![CDATA[Look up countries from IP addresses]]></phrase>
+  <phrase title="option.mlDefaultSort" version_id="1000070" version_string="1.0.0"><![CDATA[Default sort]]></phrase>
+  <phrase title="option.mlPerPage" version_id="1000070" version_string="1.0.0"><![CDATA[Members per page]]></phrase>
+  <phrase title="option.mlShowActivity" version_id="1000070" version_string="1.0.0"><![CDATA[Show last activity column]]></phrase>
+  <phrase title="option.mlShowGroup" version_id="1000070" version_string="1.0.0"><![CDATA[Show group column]]></phrase>
+  <phrase title="option.mlShowJoined" version_id="1000070" version_string="1.0.0"><![CDATA[Show joined column]]></phrase>
+  <phrase title="option.mlShowLocation" version_id="1000070" version_string="1.0.0"><![CDATA[Show location column]]></phrase>
+  <phrase title="option.mlShowPoints" version_id="1000070" version_string="1.0.0"><![CDATA[Show trophy points column]]></phrase>
+  <phrase title="option.mlShowPosts" version_id="1000070" version_string="1.0.0"><![CDATA[Show messages column]]></phrase>
+  <phrase title="option.mlShowReactions" version_id="1000070" version_string="1.0.0"><![CDATA[Show reaction score column]]></phrase>
+  <phrase title="option_explain.mlCountryLookup" version_id="1000070" version_string="1.0.0"><![CDATA[Members' last IP addresses are sent to the free ip-api.com service in the background to find their country. If the forum is behind Cloudflare, the country Cloudflare reports is used as well. IP address and country are only shown to staff who can view IP addresses.]]></phrase>
+  <phrase title="option_explain.mlDefaultSort" version_id="1000070" version_string="1.0.0"><![CDATA[Column the list is sorted by when it opens.]]></phrase>
+  <phrase title="option_explain.mlPerPage" version_id="1000070" version_string="1.0.0"><![CDATA[Default number of rows. Members can also pick 25, 50, 100 or 200.]]></phrase>
+  <phrase title="option_explain.mlShowActivity" version_id="1000070" version_string="1.0.0"><![CDATA[Members who hide their online status show a dash, except to staff who can bypass privacy.]]></phrase>
+  <phrase title="option_explain.mlShowGroup" version_id="1000070" version_string="1.0.0"><![CDATA[]]></phrase>
+  <phrase title="option_explain.mlShowJoined" version_id="1000070" version_string="1.0.0"><![CDATA[]]></phrase>
+  <phrase title="option_explain.mlShowLocation" version_id="1000070" version_string="1.0.0"><![CDATA[]]></phrase>
+  <phrase title="option_explain.mlShowPoints" version_id="1000070" version_string="1.0.0"><![CDATA[]]></phrase>
+  <phrase title="option_explain.mlShowPosts" version_id="1000070" version_string="1.0.0"><![CDATA[]]></phrase>
+  <phrase title="option_explain.mlShowReactions" version_id="1000070" version_string="1.0.0"><![CDATA[]]></phrase>
+  <phrase title="option_group.memberList" version_id="1000070" version_string="1.0.0"><![CDATA[Member list]]></phrase>
+  <phrase title="option_group_description.memberList" version_id="1000070" version_string="1.0.0"><![CDATA[Columns, sorting and country lookup for the sortable member list.]]></phrase>
+  <phrase title="permission.memberList_view" version_id="1000070" version_string="1.0.0"><![CDATA[View the member list]]></phrase>
+  <phrase title="permission_interface.memberList" version_id="1000070" version_string="1.0.0"><![CDATA[Member list permissions]]></phrase>
+</phrases>

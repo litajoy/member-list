@@ -1,0 +1,145 @@
+.mlList-letters
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 3px;
+	padding: @xf-paddingMedium;
+}
+
+.mlList-letter
+{
+	display: inline-block;
+	min-width: 1.9em;
+	padding: 2px 5px;
+	text-align: center;
+	border: @xf-borderSize solid @xf-borderColorLight;
+	border-radius: @xf-borderRadiusSmall;
+	font-size: @xf-fontSizeSmall;
+	text-decoration: none;
+
+	&:hover
+	{
+		text-decoration: none;
+		border-color: @xf-borderColorFeature;
+	}
+
+	&.is-active
+	{
+		font-weight: @xf-fontWeightHeavy;
+		background: @xf-contentHighlightBg;
+		border-color: @xf-borderColorFeature;
+	}
+}
+
+.mlList-filterGroup
+{
+	flex-wrap: wrap;
+	gap: 5px 0;
+}
+
+.mlList-search
+{
+	min-width: 180px;
+	max-width: 260px;
+}
+
+.mlList-select
+{
+	width: auto;
+	max-width: 240px;
+}
+
+.mlList-tableWrap
+{
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+.mlList-table
+{
+	width: 100%;
+	border-collapse: collapse;
+
+	th
+	{
+		text-align: left;
+		white-space: nowrap;
+		font-weight: @xf-fontWeightNormal;
+		font-size: @xf-fontSizeSmall;
+		background: @xf-contentAltBg;
+		border-bottom: @xf-borderSize solid @xf-borderColor;
+
+		a
+		{
+			display: block;
+			padding: @xf-paddingMedium;
+			color: inherit;
+			text-decoration: none;
+		}
+
+		&.is-sorted a
+		{
+			font-weight: @xf-fontWeightHeavy;
+		}
+	}
+
+	td
+	{
+		padding: @xf-paddingMedium;
+		border-bottom: @xf-borderSize solid @xf-borderColorFaint;
+		vertical-align: middle;
+	}
+
+	tbody tr:hover td
+	{
+		background: @xf-contentHighlightBg;
+	}
+
+	.mlList-cell--num
+	{
+		text-align: right;
+	}
+
+	.mlList-cell--joined,
+	.mlList-cell--activity,
+	.mlList-cell--ip,
+	.mlList-cell--num
+	{
+		white-space: nowrap;
+	}
+}
+
+.mlList-sortIcon
+{
+	margin-left: 4px;
+
+	&.mlList-sortIcon--idle
+	{
+		opacity: .3;
+	}
+}
+
+.mlList-member
+{
+	display: flex;
+	align-items: center;
+	gap: @xf-paddingMedium;
+	min-width: 160px;
+}
+
+.mlList-userTitle
+{
+	font-size: @xf-fontSizeSmaller;
+	color: @xf-textColorMuted;
+}
+
+.mlList-muted
+{
+	color: @xf-textColorMuted;
+}
+
+.mlList-ip
+{
+	font-family: @xf-fontFamilyCode;
+	font-size: @xf-fontSizeSmall;
+}

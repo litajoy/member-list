@@ -1,0 +1,386 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates>
+  <template type="admin" title="ml_admin_member_list" version_id="1000070" version_string="1.0.0"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
+
+<xf:pageaction>
+	<xf:button href="{{ link('options/groups', {'group_id': 'memberList'}) }}" icon="config">{{ phrase('ml_settings') }}</xf:button>
+</xf:pageaction>
+
+<xf:css>
+	.mlAdmin-letters { display: flex; flex-wrap: wrap; gap: 3px; }
+	.mlAdmin-letter { display: inline-block; min-width: 1.9em; padding: 2px 5px; text-align: center; border: 1px solid @xf-borderColorLight; border-radius: 3px; text-decoration: none; }
+	.mlAdmin-letter.is-active { font-weight: bold; background: @xf-contentHighlightBg; }
+	.mlAdmin-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+	.mlAdmin-filters .input { width: auto; max-width: 240px; }
+	.mlAdmin-table th a { color: inherit; white-space: nowrap; }
+	.mlAdmin-table th.is-sorted a { font-weight: bold; }
+	.mlAdmin-table .mlAdmin-num { text-align: right; }
+	.mlAdmin-table .mlAdmin-nowrap { white-space: nowrap; }
+	.mlAdmin-idle { opacity: .3; }
+	.mlAdmin-muted { color: @xf-textColorMuted; }
+</xf:css>
+
+<div class="block">
+	<div class="block-container">
+		<div class="block-row block-row--separated mlAdmin-letters">
+			<xf:foreach loop="$letters" value="$letter">
+				<a href="{$letter.url}" class="mlAdmin-letter {{ $letter.active ? 'is-active' : '' }}">{$letter.label}</a>
+			</xf:foreach>
+		</div>
+		<xf:form action="{{ link('member-list/filter') }}" class="block-row block-row--separated">
+			<input type="hidden" name="sort" value="{$input.sort}" />
+			<input type="hidden" name="dir" value="{$input.dir}" />
+			<input type="hidden" name="letter" value="{$input.letter}" />
+			<div class="mlAdmin-filters">
+				<xf:textbox name="q" value="{$input.q}" placeholder="{{ phrase('ml_find_member') }}" />
+				<xf:select name="group" value="{$input.group}">
+					<xf:option value="0">{{ phrase('ml_all_groups') }}</xf:option>
+					<xf:options source="$groups" />
+				</xf:select>
+				<xf:select name="state" value="{$input.state}">
+					<xf:option value="">{{ phrase('ml_any_state') }}</xf:option>
+					<xf:option value="valid">{{ phrase('ml_state_valid') }}</xf:option>
+					<xf:option value="email_confirm">{{ phrase('ml_state_email_confirm') }}</xf:option>
+					<xf:option value="email_confirm_edit">{{ phrase('ml_state_email_confirm_edit') }}</xf:option>
+					<xf:option value="email_bounce">{{ phrase('ml_state_email_bounce') }}</xf:option>
+					<xf:option value="moderated">{{ phrase('ml_state_moderated') }}</xf:option>
+					<xf:option value="rejected">{{ phrase('ml_state_rejected') }}</xf:option>
+					<xf:option value="disabled">{{ phrase('ml_state_disabled') }}</xf:option>
+					<xf:option value="banned">{{ phrase('ml_state_banned') }}</xf:option>
+				</xf:select>
+				<xf:select name="country" value="{$input.country}">
+					<xf:option value="">{{ phrase('ml_all_countries') }}</xf:option>
+					<xf:option value="-">{{ phrase('ml_country_unknown') }}</xf:option>
+					<xf:options source="$countries" />
+				</xf:select>
+				<xf:select name="per_page" value="{$perPage}">
+					<xf:options source="$perPageChoices" />
+				</xf:select>
+				<xf:button type="submit" class="button--primary">{{ phrase('ml_show') }}</xf:button>
+				<xf:button href="{{ link('member-list') }}">{{ phrase('ml_reset') }}</xf:button>
+			</div>
+		</xf:form>
+
+		<div class="block-body">
+			<xf:if is="$rows is not empty">
+				<div class="dataList">
+					<table class="dataList-table mlAdmin-table">
+						<tr class="dataList-row dataList-row--header dataList-row--noHover">
+							<xf:foreach loop="$columns" value="$col">
+								<th class="dataList-cell {{ $col.numeric ? 'mlAdmin-num' : '' }} {{ $col.active ? 'is-sorted' : '' }}">
+									<a href="{$col.url}">{$col.label}<xf:if is="$col.active"><xf:if is="$col.dir == 'asc'"> <xf:fa icon="fa-sort-up" /><xf:else /> <xf:fa icon="fa-sort-down" /></xf:if><xf:else /> <xf:fa icon="fa-sort" class="mlAdmin-idle" /></xf:if></a>
+								</th>
+							</xf:foreach>
+						</tr>
+						<xf:foreach loop="$rows" value="$row">
+							<tr class="dataList-row">
+								<xf:foreach loop="$columns" value="$col">
+									<td class="dataList-cell {{ $col.numeric ? 'mlAdmin-num' : '' }}">
+										<xf:if is="$col.key == 'username'">
+											<a href="{{ link('users/edit', $row.user) }}"><xf:avatar user="{$row.user}" size="xxs" href="" /> {$row.user.username}</a>
+										<xf:elseif is="$col.key == 'email'" />
+											{$row.user.email}
+										<xf:elseif is="$col.key == 'group'" />
+											{$row.group}
+										<xf:elseif is="$col.key == 'state'" />
+											{$row.state}
+										<xf:elseif is="$col.key == 'joined'" />
+											<span class="mlAdmin-nowrap"><xf:date time="{$row.user.register_date}" /></span>
+										<xf:elseif is="$col.key == 'activity'" />
+											<span class="mlAdmin-nowrap"><xf:date time="{$row.user.last_activity}" /></span>
+										<xf:elseif is="$col.key == 'posts'" />
+											{{ number($row.user.message_count) }}
+										<xf:elseif is="$col.key == 'reactions'" />
+											{{ number($row.user.reaction_score) }}
+										<xf:elseif is="$col.key == 'points'" />
+											{{ number($row.user.trophy_points) }}
+										<xf:elseif is="$col.key == 'location'" />
+											{$row.user.Profile.location}
+										<xf:elseif is="$col.key == 'ip'" />
+											<xf:if is="$row.ip"><a href="{{ link('users/ip-users', null, {'ip': $row.ip}) }}">{$row.ip}</a><xf:else /><span class="mlAdmin-muted">&ndash;</span></xf:if>
+										<xf:elseif is="$col.key == 'country'" />
+											<xf:if is="$row.country"><span class="mlAdmin-nowrap" title="{$row.country.code}">{$row.country.flag} {$row.country.name}</span><xf:else /><span class="mlAdmin-muted">&ndash;</span></xf:if>
+										</xf:if>
+									</td>
+								</xf:foreach>
+							</tr>
+						</xf:foreach>
+					</table>
+				</div>
+			<xf:else />
+				<div class="block-row">{{ phrase('ml_no_members_found') }}</div>
+			</xf:if>
+		</div>
+		<div class="block-footer block-footer--split">
+			<span class="block-footer-counter">{{ phrase('ml_x_members', {'count': number($total)}) }}
+				&middot; {{ phrase('ml_geo_stats', {'known': number($geoStats.known), 'pending': number($geoStats.pending)}) }}</span>
+			<span class="block-footer-controls">
+				<xf:form action="{{ link('member-list/lookup') }}">
+					<xf:button type="submit" icon="refresh">{{ phrase('ml_update_countries_now') }}</xf:button>
+				</xf:form>
+			</span>
+		</div>
+	</div>
+
+	<xf:pagenav page="{$page}" perpage="{$perPage}" total="{$total}"
+		link="member-list" params="{$linkParams}"
+		wrapperclass="block-outer block-outer--after" />
+</div>
+]]></template>
+  <template type="public" title="ml_member_list" version_id="1000070" version_string="1.0.0"><![CDATA[<xf:title page="{$page}">{{ phrase('ml_member_list') }}</xf:title>
+
+<xf:css src="ml_member_list.less" />
+
+<div class="block mlList">
+	<div class="block-container">
+		<div class="block-filterBar mlList-letters">
+			<xf:foreach loop="$letters" value="$letter">
+				<a href="{$letter.url}" class="mlList-letter {{ $letter.active ? 'is-active' : '' }}" rel="nofollow">{$letter.label}</a>
+			</xf:foreach>
+		</div>
+
+		<xf:form action="{{ link('memberlist/filter') }}" class="mlList-filters block-row block-row--separated">
+			<input type="hidden" name="sort" value="{$input.sort}" />
+			<input type="hidden" name="dir" value="{$input.dir}" />
+			<input type="hidden" name="letter" value="{$input.letter}" />
+			<div class="inputGroup inputGroup--auto mlList-filterGroup">
+				<xf:textbox name="q" value="{$input.q}" placeholder="{{ phrase('ml_find_member') }}" class="mlList-search" />
+				<span class="inputGroup-splitter"></span>
+				<xf:select name="group" value="{$input.group}" class="mlList-select">
+					<xf:option value="0">{{ phrase('ml_all_groups') }}</xf:option>
+					<xf:options source="$groups" />
+				</xf:select>
+				<xf:if is="$staff">
+					<span class="inputGroup-splitter"></span>
+					<xf:select name="country" value="{$input.country}" class="mlList-select">
+						<xf:option value="">{{ phrase('ml_all_countries') }}</xf:option>
+						<xf:option value="-">{{ phrase('ml_country_unknown') }}</xf:option>
+						<xf:options source="$countries" />
+					</xf:select>
+				</xf:if>
+				<span class="inputGroup-splitter"></span>
+				<xf:select name="per_page" value="{$perPage}" class="mlList-select mlList-select--small">
+					<xf:options source="$perPageChoices" />
+				</xf:select>
+				<span class="inputGroup-splitter"></span>
+				<xf:button type="submit" class="button--primary">{{ phrase('ml_show') }}</xf:button>
+				<xf:if is="$filtered">
+					<span class="inputGroup-splitter"></span>
+					<xf:button href="{{ link('memberlist') }}">{{ phrase('ml_reset') }}</xf:button>
+				</xf:if>
+			</div>
+		</xf:form>
+
+		<div class="block-body">
+			<xf:if is="$rows is not empty">
+				<div class="mlList-tableWrap">
+					<table class="mlList-table">
+						<thead>
+							<tr>
+								<xf:foreach loop="$columns" value="$col">
+									<th class="mlList-cell mlList-cell--{$col.key} {{ $col.numeric ? 'mlList-cell--num' : '' }} {{ $col.active ? 'is-sorted' : '' }}">
+										<a href="{$col.url}" rel="nofollow">{$col.label}<xf:if is="$col.active"><xf:if is="$col.dir == 'asc'"><xf:fa icon="fa-sort-up" class="mlList-sortIcon" /><xf:else /><xf:fa icon="fa-sort-down" class="mlList-sortIcon" /></xf:if><xf:else /><xf:fa icon="fa-sort" class="mlList-sortIcon mlList-sortIcon--idle" /></xf:if></a>
+									</th>
+								</xf:foreach>
+							</tr>
+						</thead>
+						<tbody>
+							<xf:foreach loop="$rows" value="$row">
+								<tr>
+									<xf:foreach loop="$columns" value="$col">
+										<td class="mlList-cell mlList-cell--{$col.key} {{ $col.numeric ? 'mlList-cell--num' : '' }}">
+											<xf:if is="$col.key == 'username'">
+												<div class="mlList-member">
+													<xf:avatar user="{$row.user}" size="xs" defaultname="{$row.user.username}" />
+													<div class="mlList-memberText">
+														<xf:username user="{$row.user}" rich="true" />
+														<div class="mlList-userTitle"><xf:usertitle user="{$row.user}" /></div>
+													</div>
+												</div>
+											<xf:elseif is="$col.key == 'group'" />
+												{$row.group}
+											<xf:elseif is="$col.key == 'joined'" />
+												<xf:date time="{$row.user.register_date}" />
+											<xf:elseif is="$col.key == 'activity'" />
+												<xf:if is="$row.activity"><xf:date time="{$row.activity}" /><xf:else /><span class="mlList-muted">&ndash;</span></xf:if>
+											<xf:elseif is="$col.key == 'posts'" />
+												<a href="{{ link('search/member', null, {'user_id': $row.user.user_id}) }}" rel="nofollow">{{ number($row.user.message_count) }}</a>
+											<xf:elseif is="$col.key == 'reactions'" />
+												{{ number($row.user.reaction_score) }}
+											<xf:elseif is="$col.key == 'points'" />
+												{{ number($row.user.trophy_points) }}
+											<xf:elseif is="$col.key == 'location'" />
+												<xf:if is="$row.user.Profile.location">{$row.user.Profile.location}<xf:else /><span class="mlList-muted">&ndash;</span></xf:if>
+											<xf:elseif is="$col.key == 'ip'" />
+												<xf:if is="$row.ip"><span class="mlList-ip">{$row.ip}</span><xf:else /><span class="mlList-muted">&ndash;</span></xf:if>
+											<xf:elseif is="$col.key == 'country'" />
+												<xf:if is="$row.country"><span title="{$row.country.code}">{$row.country.flag} {$row.country.name}</span><xf:else /><span class="mlList-muted">&ndash;</span></xf:if>
+											</xf:if>
+										</td>
+									</xf:foreach>
+								</tr>
+							</xf:foreach>
+						</tbody>
+					</table>
+				</div>
+			<xf:else />
+				<div class="block-row">{{ phrase('ml_no_members_found') }}</div>
+			</xf:if>
+		</div>
+		<div class="block-footer">
+			<span class="block-footer-counter">{{ phrase('ml_x_members', {'count': number($total)}) }}</span>
+		</div>
+	</div>
+
+	<xf:pagenav page="{$page}" perpage="{$perPage}" total="{$total}"
+		link="memberlist" params="{$linkParams}"
+		wrapperclass="block-outer block-outer--after" />
+</div>
+]]></template>
+  <template type="public" title="ml_member_list.less" version_id="1000070" version_string="1.0.0"><![CDATA[.mlList-letters
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 3px;
+	padding: @xf-paddingMedium;
+}
+
+.mlList-letter
+{
+	display: inline-block;
+	min-width: 1.9em;
+	padding: 2px 5px;
+	text-align: center;
+	border: @xf-borderSize solid @xf-borderColorLight;
+	border-radius: @xf-borderRadiusSmall;
+	font-size: @xf-fontSizeSmall;
+	text-decoration: none;
+
+	&:hover
+	{
+		text-decoration: none;
+		border-color: @xf-borderColorFeature;
+	}
+
+	&.is-active
+	{
+		font-weight: @xf-fontWeightHeavy;
+		background: @xf-contentHighlightBg;
+		border-color: @xf-borderColorFeature;
+	}
+}
+
+.mlList-filterGroup
+{
+	flex-wrap: wrap;
+	gap: 5px 0;
+}
+
+.mlList-search
+{
+	min-width: 180px;
+	max-width: 260px;
+}
+
+.mlList-select
+{
+	width: auto;
+	max-width: 240px;
+}
+
+.mlList-tableWrap
+{
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+.mlList-table
+{
+	width: 100%;
+	border-collapse: collapse;
+
+	th
+	{
+		text-align: left;
+		white-space: nowrap;
+		font-weight: @xf-fontWeightNormal;
+		font-size: @xf-fontSizeSmall;
+		background: @xf-contentAltBg;
+		border-bottom: @xf-borderSize solid @xf-borderColor;
+
+		a
+		{
+			display: block;
+			padding: @xf-paddingMedium;
+			color: inherit;
+			text-decoration: none;
+		}
+
+		&.is-sorted a
+		{
+			font-weight: @xf-fontWeightHeavy;
+		}
+	}
+
+	td
+	{
+		padding: @xf-paddingMedium;
+		border-bottom: @xf-borderSize solid @xf-borderColorFaint;
+		vertical-align: middle;
+	}
+
+	tbody tr:hover td
+	{
+		background: @xf-contentHighlightBg;
+	}
+
+	.mlList-cell--num
+	{
+		text-align: right;
+	}
+
+	.mlList-cell--joined,
+	.mlList-cell--activity,
+	.mlList-cell--ip,
+	.mlList-cell--num
+	{
+		white-space: nowrap;
+	}
+}
+
+.mlList-sortIcon
+{
+	margin-left: 4px;
+
+	&.mlList-sortIcon--idle
+	{
+		opacity: .3;
+	}
+}
+
+.mlList-member
+{
+	display: flex;
+	align-items: center;
+	gap: @xf-paddingMedium;
+	min-width: 160px;
+}
+
+.mlList-userTitle
+{
+	font-size: @xf-fontSizeSmaller;
+	color: @xf-textColorMuted;
+}
+
+.mlList-muted
+{
+	color: @xf-textColorMuted;
+}
+
+.mlList-ip
+{
+	font-family: @xf-fontFamilyCode;
+	font-size: @xf-fontSizeSmall;
+}
+]]></template>
+</templates>

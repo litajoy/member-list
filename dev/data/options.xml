@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<options>
+  <option option_id="mlPerPage" edit_format="spinbox" data_type="unsigned_integer" advanced="0">
+    <default_value>50</default_value>
+    <edit_format_params>min=10
+max=500
+step=5</edit_format_params>
+    <relation group_id="memberList" display_order="10"/>
+  </option>
+  <option option_id="mlDefaultSort" edit_format="select" data_type="string" advanced="0">
+    <default_value>username</default_value>
+    <edit_format_params>username={{ phrase('ml_col_username') }}
+joined={{ phrase('ml_col_joined') }}
+activity={{ phrase('ml_col_activity') }}
+posts={{ phrase('ml_col_posts') }}
+reactions={{ phrase('ml_col_reactions') }}
+points={{ phrase('ml_col_points') }}</edit_format_params>
+    <relation group_id="memberList" display_order="20"/>
+  </option>
+  <option option_id="mlShowGroup" edit_format="onoff" data_type="boolean" advanced="0">
+    <default_value>1</default_value>
+    <relation group_id="memberList" display_order="30"/>
+  </option>
+  <option option_id="mlShowJoined" edit_format="onoff" data_type="boolean" advanced="0">
+    <default_value>1</default_value>
+    <relation group_id="memberList" display_order="40"/>
+  </option>
+  <option option_id="mlShowActivity" edit_format="onoff" data_type="boolean" advanced="0">
+    <default_value>1</default_value>
+    <relation group_id="memberList" display_order="50"/>
+  </option>
+  <option option_id="mlShowPosts" edit_format="onoff" data_type="boolean" advanced="0">
+    <default_value>1</default_value>
+    <relation group_id="memberList" display_order="60"/>
+  </option>
+  <option option_id="mlShowReactions" edit_format="onoff" data_type="boolean" advanced="0">
+    <default_value>1</default_value>
+    <relation group_id="memberList" display_order="70"/>
+  </option>
+  <option option_id="mlShowPoints" edit_format="onoff" data_type="boolean" advanced="0">
+    <default_value>1</default_value>
+    <relation group_id="memberList" display_order="80"/>
+  </option>
+  <option option_id="mlShowLocation" edit_format="onoff" data_type="boolean" advanced="0">
+    <default_value>1</default_value>
+    <relation group_id="memberList" display_order="90"/>
+  </option>
+  <option option_id="mlCountryLookup" edit_format="onoff" data_type="boolean" advanced="0">
+    <default_value>1</default_value>
+    <relation group_id="memberList" display_order="200"/>
+  </option>
+</options>

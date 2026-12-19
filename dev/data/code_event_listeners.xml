@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<code_event_listeners>
+  <listener event_id="controller_pre_dispatch" execute_order="20" callback_class="MemberList\Listener" callback_method="controllerPreDispatch" active="1" hint="" description="Records the visitor's country from Cloudflare's CF-IPCountry header"/>
+</code_event_listeners>
